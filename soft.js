@@ -3,6 +3,8 @@
 const Soft = (() => {
   let Z = new Float32Array(0),
     C = new Uint32Array(0),
+    I = null, // which piece each pixel shows, kept only while a line drawing is made
+    id = 0,
     W = 0,
     H = 0;
   const ramps = new Map(),
@@ -13,14 +15,16 @@ const Soft = (() => {
     rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const pack = ([r, g, b], a = 1) =>
     ((Math.round(a * 255) << 24) | (Math.round(b * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(r * 255)) >>> 0;
-  function ramp(hex) {
-    if (!ramps.has(hex)) {
+  // soft: how much of the light and shade is kept. 1 is the 3D view, less is flatter, like a drawing
+  function ramp(hex, soft = 1) {
+    const key = hex + soft;
+    if (!ramps.has(key)) {
       const c = rgb(hex).map(lin),
         r = new Uint32Array(130);
-      for (let i = 0; i < 130; i++) r[i] = pack(c.map(v => srgb(Math.min(1, (v * i) / 85))));
-      ramps.set(hex, r);
+      for (let i = 0; i < 130; i++) r[i] = pack(c.map(v => srgb(Math.min(1, (v * (85 + (Math.min(i, soft < 1 ? 85 : 130) - 85) * soft)) / 85))));
+      ramps.set(key, r);
     }
-    return ramps.get(hex);
+    return ramps.get(key);
   }
   const mul = (a, b) => {
     const o = new Float64Array(16);
@@ -71,11 +75,11 @@ const Soft = (() => {
           0.2 * Math.max(0, x * RIM[0] + y * RIM[1] + z * RIM[2]));
     }
   }
-  function tris(I, sign, R, flat) {
-    for (let t = 0; t < I.length; t += 3) {
-      const a = I[t],
-        b = I[t + 1],
-        c = I[t + 2],
+  function tris(T3, sign, R, flat) {
+    for (let t = 0; t < T3.length; t += 3) {
+      const a = T3[t],
+        b = T3[t + 1],
+        c = T3[t + 2],
         x0 = X[a],
         y0 = Y[a],
         dx1 = X[b] - x0,
@@ -119,6 +123,7 @@ const Soft = (() => {
             else if (q > Z[o]) {
               Z[o] = q;
               C[o] = R[s < 0 ? 0 : s > 129 ? 129 : s | 0];
+              if (I) I[o] = id;
             }
           }
       }
@@ -163,6 +168,43 @@ const Soft = (() => {
       }
     }
   }
+  // Ink along every edge where one piece ends or steps back behind another. t: half width in pixels, step: how deep a step counts, in mm
+  function ink(col, t, step) {
+    const E = new Uint8Array(W * H),
+      c = pack(col),
+      disc = r => {
+        const d = [];
+        for (let y = -Math.ceil(r); y <= r; y++) for (let x = -Math.ceil(r); x <= r; x++) if (x * x + y * y <= r * r) d.push([x, y]);
+        return d;
+      };
+    for (let y = 1; y < H - 1; y++)
+      for (let x = 1, o = y * W + 1; x < W - 1; x++, o++) {
+        const a = I[o],
+          r = I[o + 1],
+          d = I[o + W];
+        if (a !== r || a !== d) E[o] = !a || !r || !d ? 2 : 1;
+        else if (a) {
+          const q = Z[o],
+            k = step * q * q;
+          if (
+            (I[o - 1] === a && Math.abs(Z[o + 1] + Z[o - 1] - 2 * q) > k) ||
+            (I[o - W] === a && Math.abs(Z[o + W] + Z[o - W] - 2 * q) > k)
+          )
+            E[o] = 1;
+        }
+      }
+    const D = [null, disc(t * 0.7), disc(t)];
+    for (let y = 1; y < H - 1; y++)
+      for (let x = 1; x < W - 1; x++) {
+        const e = E[y * W + x];
+        if (e)
+          for (const [u, v] of D[e]) {
+            const X_ = x + u,
+              Y_ = y + v;
+            if (X_ >= 0 && Y_ >= 0 && X_ < W && Y_ < H) C[Y_ * W + X_] = c;
+          }
+      }
+  }
   // tree: the pieces; vp: camera matrix; o: { w, h, look, shadow, grid, under } in real pixels
   function draw(cv, tree, vp, o) {
     const t = o.line || 1;
@@ -177,6 +219,8 @@ const Soft = (() => {
     }
     Z.fill(0, 0, n);
     C.fill(0, 0, n);
+    I = o.outline ? new Uint16Array(n) : null;
+    id = 0;
     const list = tree.children.map(q => [q, mul(vp, q.matrix.elements)]);
     if (o.shadow) {
       const F = pack([0.05, 0.07, 0.09], o.shadow),
@@ -193,13 +237,16 @@ const Soft = (() => {
       if (q.isMesh) {
         const e = q.matrix.elements,
           g = q.geometry;
+        id++;
         verts(m, g.attributes.position.array);
         shade(e, g.attributes.normal.array);
         const d = e[0] * (e[5] * e[10] - e[6] * e[9]) - e[4] * (e[1] * e[10] - e[2] * e[9]) + e[8] * (e[1] * e[6] - e[2] * e[5]);
-        tris(g.index.array, d < 0 ? -1 : 1, ramp(q.userData.tint || o.look[q.userData.c] || q.userData.c));
+        tris(g.index.array, d < 0 ? -1 : 1, ramp(q.userData.tint || o.look[q.userData.c] || q.userData.c, o.soft));
       }
-    const ink = rgb(o.look.line);
-    for (const [q, m] of list) if (!q.isMesh) lines(m, q.geometry.attributes.position.array, ink, o.look.ink, true, t);
+    const dark = rgb(o.look.line);
+    for (const [q, m] of list) if (!q.isMesh) lines(m, q.geometry.attributes.position.array, dark, o.look.ink, true, t);
+    if (o.outline) ink(dark, o.outline, o.step || 1.2);
+    I = null;
     for (const g of o.over || []) lines(vp, g.p, rgb(g.c), 1, g.test, t);
     cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(C.buffer, 0, n * 4), W, H), 0, 0);
     return cv;

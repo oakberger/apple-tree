@@ -404,7 +404,7 @@ const Plan = (() => {
         if (k < 0) return null;
         if (k > 4) return { side, kind: 'side', device: { type: 'side', top: T.kinds[k].slice(6) } };
         const d = pool[KN[k]].shift();
-        return { side, device: d, kind: kindOf(d) };
+        return { side, device: d, kind: kindOf(d), look: d.type === 'iphone' && d.how === 'cable' && d.cup !== 'any' ? 'iphone_fit' : kindOf(d) };
       };
       const right = slot(r, 'right'),
         left = slot(l, 'left'),
@@ -493,7 +493,7 @@ const Plan = (() => {
       count(s, 'iphone_cable') + count(s, 'airpods_cable') - light + (s.ipad ? 1 : 0) + (topOn === 'top-charging-stand' ? 1 : 0);
     const B = D.bought,
       buy = [],
-      b = (id, n, note) => n && buy.push({ n, name: B[id].name, note: note || B[id].note });
+      b = (id, n, note) => n && buy.push({ id, n, name: B[id].name, note: note || B[id].note });
     b('magsafe-charger', mags, 'The seat fits 55.9 mm across and 4.5 mm thick. Measure another make first.');
     b(
       'watch-charger',
@@ -509,7 +509,9 @@ const Plan = (() => {
     b(
       'usb-c-adapter',
       1,
-      `At least ${mags + w + usbc + light} USB-C port${mags + w + usbc + light > 1 ? 's' : ''}, 20 W each.${mags + w + usbc + light > 4 ? ' Two smaller adapters do as well.' : ''}`,
+      mags + w + usbc + light > 1
+        ? `At least ${mags + w + usbc + light} USB-C ports, 20 W each.${mags + w + usbc + light > 4 ? ' Two smaller adapters do as well.' : ''}`
+        : 'One USB-C port, 20 W or more.',
     );
     if (s.base === 'shot') {
       b('steel-shot', 1, `About ${B['steel-shot'].kg[st]} kg.`);
@@ -548,106 +550,14 @@ const Plan = (() => {
       buy,
       cable,
       one,
+      // only one of the five plug rockers is printed for each cup
+      count: pieces.reduce((a, x) => a + (/^plug-rocker/.test(x.id) ? 0 : x.n), 0) + s.devices.filter(d => kindOf(d) === 'iphone_cable' && d.cup === 'any').length,
       grams: pieces.reduce((a, x) => a + x.g * x.n, 0),
       hours: pieces.reduce((a, x) => a + x.h * x.n, 0),
     };
-    p.steps = steps(D, p);
     return p;
   }
 
-  const TUNE =
-    "If the testers won't go together or won't turn, your printer prints a little fat. Set the slicer's XY size compensation (also called horizontal expansion) to \u22120.05 mm and print them again. If they rattle, try +0.05 mm. Then print every piece with that setting.";
-  const BRIDGE = 'Use a 0.4 mm nozzle and keep the part fan on. The widest gap a layer has to bridge is 24 mm, inside the base.';
-  // A step is a sentence, or { text, upto } where the guide shows the tree as it stands with that many levels on
-  function steps(D, p) {
-    const { s, L, levels: lv } = p,
-      T = Object.fromEntries(D.steps.map(x => [x.id, x.text])),
-      G = [];
-    const has = k => s.devices.some(d => kindOf(d) === k),
-      mag = has('iphone_magsafe') || has('airpods_magsafe'),
-      watch = has('watch');
-    const any = s.devices.some(d => kindOf(d) === 'iphone_cable' && d.cup === 'any'),
-      fitted = has('airpods_cable') || s.devices.some(d => kindOf(d) === 'iphone_cable' && d.cup !== 'any');
-    const group = (title, ...x) => {
-      const t = x.flat().filter(Boolean);
-      if (t.length) G.push({ title, steps: t });
-    };
-    const size = [mag && 'a MagSafe charger 55.9 mm across', watch && 'a Watch charger 28 mm across']
-      .filter(Boolean)
-      .join(' and ');
-    group(
-      'Print',
-      T.test,
-      TUNE,
-      size && `Measure your chargers before you print their holders. The seats fit ${size}.`,
-      p.cable &&
-        `Measure the wide face of your cable's plug.${any ? ' The files hold five plug rockers, from 10.5 to 12.35 mm wide. Print only the one nearest to your plug.' : ' The slot fits a plug up to 12.35 mm wide.'}`,
-      T.print,
-      BRIDGE,
-      T.free,
-    );
-    group(
-      'Prepare',
-      s.base === 'shot'
-        ? T['fill-shot']
-        : s.base === 'sand'
-          ? T['fill-sand']
-          : `Turn the hub upside down and push all ${s.style === 'round' ? 'five' : 'four'} roots in from below until they click. Turn it over.`,
-      (mag || watch) && T.chargers,
-      any && T.rocker,
-      fitted && T['plug-fitted'],
-      p.cable && T['cable-groove'],
-    );
-    const S = ['Look at the tree from above like a clock, with you at 6. That is how the steps below say where a holder points.'];
-    if (s.ipad) S.push({ text: T.ipad, upto: 0 });
-    lv.forEach((v, i) => {
-      const all = [v.right, v.left].filter(Boolean),
-        hs = all.filter(h => h.kind !== 'spare' && h.kind !== 'side'),
-        sides = all.filter(h => h.kind === 'side'),
-        free = all.filter(h => h.kind === 'spare'),
-        at = h => clock(h.side === 'right' ? v.turn : v.turn + 180),
-        nm = D.pieces[v.piece][0].replace(/^(Round|Blocky) l/, 'L');
-      const where = all.length
-        ? all.map(h => `${label(h.device)} at ${at(h)} o'clock`).join(', ')
-        : 'its socket can point anywhere';
-      S.push(
-        `Level ${i + 1} from the bottom is "${nm}". Push it down, turn it clockwise until it clicks, and check that both buttons stand out. Flush means keep turning. Facing: ${where}.`,
-      );
-      if (hs.length)
-        S.push(
-          hs.length > 1
-            ? `Slide in the holders for ${hs.map(h => label(h.device)).join(' and ')}, one at a time, until each clicks, and drop their plugs down the trunk. Lay each cable in its slot, below the rim, or the next piece won't go down.`
-            : `Slide in the holder for ${label(hs[0].device)} until it clicks, and drop its plug down the trunk. Lay the cable in its slot, below the rim, or the next piece won't go down.`,
-        );
-      sides.forEach(h =>
-        S.push(
-          `Slide in the side branch at ${at(h)} o'clock until it clicks. Push its ${TOPN[h.device.top]} down on it and turn it clockwise until it clicks.`,
-        ),
-      );
-      if (free.length)
-        S.push(`Leave the socket at ${free.map(at).join(' and ')} o'clock empty. An iPhone holder on MagSafe fits there later.`);
-      if (!all.length) S.push(T.empty);
-      S.push({ text: S.pop(), upto: i + 1 }); // the picture goes with the last step of this level
-    });
-    if (p.shape === 'bend')
-      S.push(`Click on the bend, leaning towards ${clock(L.bend)} o'clock. It leans the top that sits on it.`);
-    if (p.top === 'top-charging-stand') S.push(T['stand-cable']);
-    S.push(T.top);
-    group('Stack the tree', S);
-    group('Finish', s.base === 'roots' ? T['route-roots'] : [T['route-base'], T.carry], T['plug-in'], any && T['first-iphone']);
-    group(
-      'Use and repair',
-      p.extra.length &&
-        'Your spare pieces swap in the same way: squeeze the two buttons, turn the old one back, lift it off, and click the new one on.',
-      p.one
-        ? T['take-one-hand']
-        : p.cable
-          ? T['take-two-hands']
-          : 'Hold the trunk with one hand while you take a device off with the other.',
-      T.repair,
-    );
-    return G;
-  }
   return { make, layout, why, plugs, levels, kindOf, clock, dish, label, TOPN, NAMES, CABLES, tables };
 })();
 if (typeof module !== 'undefined') module.exports = Plan;

@@ -2,7 +2,7 @@ import json,shutil,os
 from PIL import Image
 m=json.load(open('site-files/manifest.json')); P=m['pieces']
 PR={n:json.load(open(f'pairs_{t}.json')) for n,t in(('round','round'),('blocky','block'))}
-d=dict(iphones=m['devices']['iphones'],airpods=m['devices']['airpods'],pairs=PR,steps=m['steps'],bought={b['id']:b for b in m['bought']},
+d=dict(iphones=m['devices']['iphones'],airpods=m['devices']['airpods'],pairs=PR,bought={b['id']:b for b in m['bought']},
   pieces={p['id']:[p['name'],p['grams'],p['hours'],p['walls'],p['infill_percent'],int(p['brim'])] for p in P})
 json.dump(d,open('site/data.json','w'),separators=(',',':'),ensure_ascii=False)
 os.makedirs('site/files',exist_ok=True); os.makedirs('site/pics',exist_ok=True)

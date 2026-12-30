@@ -4,7 +4,7 @@ A modular, 3D printable charging stand for iPhone, AirPods, Apple Watch and iPad
 
 **Design your own: https://oakberger.github.io/apple-tree/**
 
-Pick a style, your devices, a base and add-ons, then download the print files and a step-by-step guide.
+Pick a style, your devices, a base and add-ons, then download the print files and a picture manual drawn for exactly the tree you designed.
 
 > The design is new and has not been test printed yet. Print the two click testers first and check that the click works on your printer.
 
@@ -12,21 +12,22 @@ Pick a style, your devices, a base and add-ons, then download the print files an
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `app.js` | The website: the five steps, the download and the guide |
-| `plan.js` | Works out which pieces fit where, the parts list and the steps |
+| `index.html`, `app.js` | The website: the five steps and the download |
+| `manual.js`, `pics/manual/` | The picture manual: line drawings and steps, made for each design |
+| `plan.js` | Works out which pieces fit where, and the parts list |
 | `stage.js`, `soft.js` | The 3D view, with and without a graphics card |
 | `data.json`, `kit-*.json`, `pics/` | Parts data, on-screen models and small pictures |
 | `packs/` | All 369 print files (3MF), in 31 zips |
 | `design/project/` | The 3D design: every part, assembly and strength test, as text files |
 | `design/generator/` | The scripts that write those part files |
-| `tools/` | Scripts that made the print files, clearance tables and pictures, and the tests |
-| `docs/` | The document that explains the design (PDF) |
+| `tools/` | Scripts that made the print files, clearance tables and pictures, the manual's fixed drawings (`tools/manual/`), and the tests |
+| `docs/` | The document that explains the design, and a sample manual (PDF) |
 
 The website is plain static files. There is nothing to build: serve the folder with any web host. The scripts in `tools/` and `design/generator/` are kept for reference. Their paths point to the machine they were written on, so change those before you run them.
 
 ## Printing
 
-PETG, 0.4 mm nozzle, 0.2 mm layers, no supports. The guide in the download lists walls, infill and brim for each piece.
+PETG, 0.4 mm nozzle, 0.2 mm layers, no supports. The manual lists walls, infill and brim for each piece.
 
 ## Note
 

@@ -66,8 +66,7 @@
     spares = false;
   const KEY = 'apple-tree-2',
     VERSION = '30 December 2026';
-  const said = t => t.text || t,
-    hrs = h => (h < 1 ? `${Math.round((h * 60) / 5) * 5} min` : `${h < 10 ? h.toFixed(1) : Math.round(h)} h`);
+  const hrs = h => (h < 1 ? `${Math.round((h * 60) / 5) * 5} min` : `${h < 10 ? h.toFixed(1) : Math.round(h)} h`);
   const info = d => (d.type === 'iphone' ? D.iphones : D.airpods).find(x => x.name === d.model);
   const whole = s =>
       Object.assign({}, s, { devices: s.devices.concat(Array.from({ length: s.spots }, () => ({ type: 'spare' }))) }),
@@ -137,7 +136,7 @@
 
   const screens = [
     () =>
-      `<div class="head intro"><h1>Apple Tree <span>3D printable charging stand</span></h1><p>Modular and customizable. Stack the levels you need for your iPhone, AirPods, Apple Watch and iPad, and swap or add pieces whenever you like. The cables run inside the trunk.</p><p>Design yours here, then download the print files and a guide.</p></div><section><h2>Pick a style</h2><div class="cards two">${card('s-round', S.style === 'round', 'style-round', 'Round', 'Turned and smooth')}${card('s-blocky', S.style === 'blocky', 'style-blocky', 'Blocky', 'Squares and steps')}</div></section>`,
+      `<div class="head intro"><h1>Apple Tree <span>3D printable charging stand</span></h1><p>Modular and customizable. Stack the levels you need for your iPhone, AirPods, Apple Watch and iPad, and swap or add pieces whenever you like. The cables run inside the trunk.</p><p>Design yours here, then download the print files and a picture manual.</p></div><section><h2>Pick a style</h2><div class="cards two">${card('s-round', S.style === 'round', 'style-round', 'Round', 'Turned and smooth')}${card('s-blocky', S.style === 'blocky', 'style-blocky', 'Blocky', 'Squares and steps')}</div></section>`,
     () => {
       const full = Plan.plugs(S) >= Plan.CABLES;
       const rows = S.devices
@@ -225,15 +224,14 @@
     () => {
       const p = make(),
         h = Math.round(p.hours),
-        n = p.pieces.reduce((a, x) => a + x.n, 0);
+        n = p.count;
       return `<div class="head"><h1>Your Apple Tree is ready to print</h1><p>${esc(mine())}.</p></div>
 <div class="figs"><div><b>${n}</b><span class="soft">pieces</span></div><div><b>${Math.round(p.tall / 10)} cm</b><span class="soft">tall</span></div><div><b>${p.grams >= 1000 ? (p.grams / 1000).toFixed(1) + ' kg' : Math.round(p.grams / 10) * 10 + ' g'}</b><span class="soft">of PETG</span></div><div><b>${Math.round(h * 0.45)} to ${h} h</b><span class="soft">of printing, fast to ordinary printer</span></div></div>
 <p class="note"><b>Print the two click testers first.</b> This design is new and hasn't been test printed yet, so check that the click works on your printer before you print the rest.</p>
 ${p.one ? '' : `<p class="note"><b>This tree needs two hands.</b> Hold the trunk while you take a device off, or the tree can tip.${p.height > 330 ? ' It is a tall one, so keep it away from the edge of the desk.' : ''}</p>`}
-<section><button class="btn main" type="button" id="zip">Download everything</button><p class="soft" id="zipmsg" role="status">One zip with every print file and the guide.</p></section>
+<section><button class="btn main" type="button" id="zip">Download everything</button><button class="btn" type="button" id="manual">Open the manual</button><p class="soft" id="zipmsg" role="status">One zip with every print file and the manual. The manual shows your tree step by step, in pictures.</p></section>
 <section><h2>Print</h2><p class="soft">In PETG with a 0.4 mm nozzle, 0.2 mm layers, no supports, as the pieces lie in the files. Weight and time are for one piece, on a fast and on an ordinary printer. ${S.base === 'roots' ? (S.ipad ? 'A 140 × 130 mm bed is enough.' : 'A 140 × 120 mm bed is enough.') : 'The base needs a 180 × 180 mm bed.'}</p><ul class="list">${p.pieces.map(x => `<li><span class="n">${x.n}×</span><span>${esc(x.name)}</span><small>${x.g} g, ${hrs(x.h * 0.45)} to ${hrs(x.h)}, ${x.walls} walls, ${x.infill}% infill${x.brim ? ', <b>switch the brim on</b>' : ''}</small><button type="button" class="get" data-f="${esc(x.id)}" aria-label="Download ${esc(x.name)}">3MF</button></li>`).join('')}</ul></section>
 <section><h2>Have ready</h2><ul class="list">${p.buy.map(x => `<li><span class="n">${x.n}×</span><span>${esc(x.name)}</span><small>${esc(x.note)}</small></li>`).join('')}</ul></section>
-<section><h2>Put it together</h2><ol class="steps">${p.steps.map(g => `<h3>${esc(g.title)}</h3>` + g.steps.map(t => `<li>${esc(said(t))}</li>`).join('')).join('')}</ol></section>
 <p class="soft">Sizes, strength and steadiness come from drawings and simulation, not from a printed tree. An independent project, not made by or linked to Apple. Files of ${VERSION}.</p>
 <p><button type="button" class="x" id="again">Start over with a new tree</button></p>`;
     },
@@ -355,20 +353,52 @@ ${p.one ? '' : `<p class="note"><b>This tree needs two hands.</b> Hold the trunk
     return f.async('arraybuffer');
   };
   const why = e =>
-    /blocked|missing/.test(e?.message)
+    e?.message === 'drawing'
+      ? "The manual couldn't be drawn. Reload the page and try again."
+      : /blocked|missing/.test(e?.message)
       ? "The files can't be downloaded from here. Ask whoever sent you this page to invite you to it, or to send you the files."
       : "The download didn't start. Try again.";
-  async function guide(p) {
-    let g = null;
+  // The manual is drawn from the visitor's own pieces, only when it is asked for
+  let pen;
+  const manual = async p => {
+    if (typeof THREE === 'undefined') throw Error('drawing');
+    await (pen =
+      pen ||
+      new Promise((ok, no) => {
+        const e = document.createElement('script');
+        e.src = 'manual.js';
+        e.onload = ok;
+        e.onerror = () => {
+          pen = null;
+          no(Error('drawing'));
+        };
+        document.head.append(e);
+      }));
     try {
-      g = await Stage.guide(p);
-    } catch (e) {}
-    const li = x => `<li><b>${x.n}×</b> ${esc(x.name)}`;
-    const step = t =>
-      g && t.upto != null
-        ? `<li><div class="pic"><span>${esc(said(t))}</span><img src="${g.steps[t.upto]}" alt="The tree after this step, with the new pieces in orange"></div></li>`
-        : `<li>${esc(said(t))}</li>`;
-    return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Apple Tree guide</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#14181d}h1{font-size:34px;line-height:1.1}h2{margin-top:36px}.p{display:grid;grid-template-columns:1fr 1fr;gap:12px}img{background:#eef0f2;border-radius:4px}.p img{width:100%}li{margin:8px 0;break-inside:avoid}.pic{display:grid;grid-template-columns:1fr 200px;gap:16px;align-items:start}.pic img{width:100%}small{color:#59626c}@media(max-width:520px){.pic{grid-template-columns:1fr}.pic img{max-width:260px}}@media print{body{margin:0 auto}img{print-color-adjust:exact}}</style><h1>Your Apple Tree</h1><p>For ${esc(mine())}. The small pictures show the tree as it grows, with the newest pieces in orange.</p>${g ? `<div class="p"><img src="${g.whole}" alt="The finished tree"><img src="${g.apart}" alt="The tree pulled apart"></div>` : ''}<p><b>Print the two click testers first.</b> This design is new and hasn't been test printed yet.${p.one ? '' : ' <b>This tree needs two hands:</b> hold the trunk while you take a device off, or it can tip.'}</p><h2>Print list</h2><p>PETG, 0.4 mm nozzle, 0.2 mm layers, no supports, in the position the pieces have in the files. About ${p.grams >= 1000 ? (p.grams / 1000).toFixed(1) + ' kg' : p.grams + ' g'} of filament and ${hrs(p.hours * 0.45)} to ${hrs(p.hours)} of printing in all.</p><ul>${p.pieces.map(x => li(x) + `<br><small>${x.id}.3mf, ${x.g} g, ${hrs(x.h * 0.45)} to ${hrs(x.h)} each, ${x.walls} walls, ${x.infill}% infill${x.brim ? ', switch the brim on' : ''}</small></li>`).join('')}</ul><h2>Have ready</h2><ul>${p.buy.map(x => li(x) + `<br><small>${esc(x.note)}</small></li>`).join('')}</ul>${p.steps.map(g => `<h2>${esc(g.title)}</h2><ol>${g.steps.map(step).join('')}</ol>`).join('')}<p><small>Sizes, strength and steadiness come from drawings and simulation, not from a printed tree. Not made by or linked to Apple. Files of ${VERSION}.</small></p></html>`;
+      return await Manual.book(p, mine(), VERSION);
+    } catch (e) {
+      console.error(e);
+      throw Error('drawing');
+    }
+  };
+  async function openManual() {
+    const b = $('manual'),
+      m = $('zipmsg'),
+      box = $('book');
+    b.disabled = true;
+    b.textContent = 'Drawing the manual';
+    try {
+      await quiet(30);
+      const html = await manual(make()),
+        root = box.querySelector('div').shadowRoot || box.querySelector('div').attachShadow({ mode: 'open' });
+      root.innerHTML = `<style>${Manual.CSS}</style><main class="book">${html}</main>`;
+      box.showModal();
+      box.scrollTop = 0;
+    } catch (e) {
+      m.textContent = why(e);
+    }
+    b.disabled = false;
+    b.textContent = 'Open the manual';
   }
   async function zip() {
     if (busy) return;
@@ -381,9 +411,10 @@ ${p.one ? '' : `<p class="note"><b>This tree needs two hands.</b> Hold the trunk
       await jszip();
       const z = new JSZip();
       let k = 0;
-      m.textContent = 'Drawing the guide';
+      m.textContent = 'Drawing the manual';
       await quiet(30);
-      z.file('1 Read me first - guide.html', await guide(p));
+      const html = await manual(p);
+      z.file('1 Manual.html', Manual.file(html));
       await Promise.all(
         p.pieces.map(async x => {
           z.file(`Print files/${x.n}x ${x.id}.3mf`, await file(x.id));
@@ -391,7 +422,7 @@ ${p.one ? '' : `<p class="note"><b>This tree needs two hands.</b> Hold the trunk
         }),
       );
       await give(`apple-tree-${S.style}.zip`, await z.generateAsync({ type: 'blob' }));
-      m.textContent = 'Done. Open the guide in the zip first.';
+      m.textContent = 'Done. Open the manual in the zip first.';
     } catch (e) {
       m.textContent = why(e);
     }
@@ -433,6 +464,8 @@ ${p.one ? '' : `<p class="note"><b>This tree needs two hands.</b> Hold the trunk
     } else if (id === 'next') go(S.step + 1);
     else if (id === 'back') go(S.step - 1);
     else if (id === 'zip') zip();
+    else if (id === 'manual') openManual();
+    else if (id === 'book-x') $('book').close();
     else if (/^n\d$/.test(id)) go(+id[1]);
     else if (id.startsWith('s-')) change(() => (S.style = id.slice(2)), id);
     else if (id.startsWith('b-')) change(() => (S.base = id.slice(2)), id);

@@ -12,8 +12,7 @@ const Stage = (() => {
     geo = new Map(),
     mats = {},
     FOOT = { round: { big: 70, roots: 35 }, blocky: { big: 54, roots: 35 } };
-  const TINT = '#f08a5d',
-    DARK = matchMedia('(prefers-color-scheme:dark)'),
+  const DARK = matchMedia('(prefers-color-scheme:dark)'),
     dark = () => {
       const t = document.documentElement.dataset.theme;
       return t ? t === 'dark' : DARK.matches;
@@ -313,21 +312,17 @@ const Stage = (() => {
   };
 
   // Every piece knows its place, how it comes off, and its turn in the order. Trunk pieces unscrew by 12 degrees first.
-  // upto: stop after that many levels and leave the top off, for the guide's step pictures. The newest pieces are tinted.
-  function build(K, s, p, upto) {
+  function build(K, s, p) {
     const g = new THREE.Group(),
       S = p.s,
       roots = S.base === 'roots',
       GAP = 58;
-    const part = upto != null,
-      lv = part ? p.levels.slice(0, upto) : p.levels;
     let z = FOOT[s][roots ? 'roots' : 'big'],
-      n = 1,
-      fresh = false;
+      n = 1;
     const put = (name, m, off = [0, 0, 0], turn = 1) =>
       meshes(K, s, name).forEach(q => {
         q.matrixAutoUpdate = false;
-        Object.assign(q.userData, { m, off, n, turn, tint: fresh && /^(body|top)$/.test(q.userData.c) ? TINT : null });
+        Object.assign(q.userData, { m, off, n, turn });
         g.add(q);
       });
     g.userData.marks = [0, z];
@@ -342,18 +337,15 @@ const Stage = (() => {
       }
     } else put('base', at(0), [0, 0, 0], 0);
     if (S.ipad) {
-      fresh = upto === 0;
       put('ipad-level', at(z, 90), [0, 0, GAP]);
-      fresh = false;
       const a = (p.lean * Math.PI) / 180,
         m = new M().makeTranslation(0, 99 - 5.1 * Math.cos(a), z + 8).multiply(new M().makeRotationX(a));
-      if (!part) put('ipad:dev', m, [0, 95, GAP + 20], 0);
+      put('ipad:dev', m, [0, 95, GAP + 20], 0);
       z += 36;
       n++;
       g.userData.marks.push(z);
     }
-    lv.forEach((v, i) => {
-      fresh = part && i === upto - 1;
+    p.levels.forEach(v => {
       put(v.piece.replace(/^(round|blocky)-/, ''), at(z, v.spin), [0, 0, GAP * n]);
       for (const q of [v.right, v.left])
         if (q && q.kind !== 'spare') {
@@ -365,9 +357,9 @@ const Stage = (() => {
             put('bough', m, o, 0);
             put(q.device.top, m.clone().multiply(at(66, 0, l, 74)), [o[0], o[1], o[2] + 50], 0);
           } else {
-            put(q.kind, m, o, 0);
+            put(q.look, m, o, 0);
             put(
-              q.kind + ':dev',
+              q.look + ':dev',
               m,
               [o[0] + 55 * Math.sin((v.turn * Math.PI) / 180), o[1] - 55 * Math.cos((v.turn * Math.PI) / 180), o[2]],
               0,
@@ -378,10 +370,6 @@ const Stage = (() => {
       n++;
       g.userData.marks.push(z);
     });
-    if (part) {
-      g.userData.n = n;
-      return g;
-    }
     if (p.shape === 'bend') {
       const c = Math.cos(Math.PI / 9),
         q = Math.sin(Math.PI / 9),
@@ -673,27 +661,6 @@ const Stage = (() => {
     x.drawImage(big, 0, 0, w, h);
     return c.toDataURL(more.type || 'image/png', 0.9);
   }
-  // The guide's pictures: the finished tree, the tree pulled apart, and one for each level as the tree grows
-  async function guide(p) {
-    if (!ok) return null;
-    const s = p.s.style,
-      K = await kit(s),
-      full = build(K, s, p),
-      o = { grid: true, shadow: true },
-      W = 480,
-      H = 480,
-      steps = [];
-    const out = {
-      whole: picture(full, 900, 1000, 0, 0.42, 0.24, o),
-      apart: picture(build(K, s, p), 900, 1000, 1, 0.42, 0.24, o),
-      steps,
-    };
-    for (let i = 0; i <= p.levels.length; i++) {
-      steps.push(picture(build(K, s, p, i), W, H, 0, 0.42, 0.24, { shadow: true, type: 'image/webp', fill: '#eef0f2' }));
-      await new Promise(r => setTimeout(r));
-    }
-    return out;
-  }
   async function shot(p, open) {
     if (!ok) return null;
     const K = await kit(p.s.style);
@@ -722,10 +689,11 @@ const Stage = (() => {
     shot,
     thumb,
     part,
-    guide,
     get mode() {
       return gl ? 'gl' : 'soft';
     },
     toSoft,
+    // What the manual needs to draw with the same pieces
+    tools: { kit, meshes, at, FOOT },
   };
 })();
