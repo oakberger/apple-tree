@@ -1,0 +1,18 @@
+partdown 3
+part "Stopper for the filling hole" {
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Closes the hole under a base that is filled with sand or gravel and stands without rubber feet
+  param squeeze = 0.15 mm in 0..0.3 mm "How far its ribs press on the hole"
+  sketch head_plan on xy { head = circle(d: 18 mm) }
+  head = extrude(head_plan, 0.8 mm)
+  sketch stem_plan on xy(0.8 mm) { stem = circle(d: 11.4 mm) + spin(polygon([[5 mm, -1.3 mm], [6 mm + squeeze, 0], [5 mm, 1.3 mm]]), count: 6, step: 60 deg) }
+  stem = extrude(stem_plan, 4 mm)
+  lead = chamfer(edges(stem.top), 0.5 mm)
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, 0.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

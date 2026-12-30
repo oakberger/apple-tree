@@ -1,0 +1,41 @@
+import json
+s=lambda id,when,text,**k: dict(id=id,when=when,text=text,**k)
+A='always'
+st=[s('test',A,"Print two click testers first. Squeeze each one's two buttons once to free the ring inside. Push one onto the other, let go and turn it clockwise until it clicks. Pull hard: it should stay.",pieces=['click-tester']),
+s('measure',['magsafe','watch'],"Measure your chargers before you print their holders. The seats fit a MagSafe charger 55.9 mm across and a Watch charger 28 mm across."),
+s('measure-plug',['cable'],"Measure the wide face of your cable's plug. For the any-model iPhone cup, print the plug rocker nearest to that width."),
+s('print',A,"Print everything in PETG, in the position it has in the file, without supports. Use a brim where the list says so."),
+s('free',A,"Squeeze the two buttons on every level, bend and top once before you use it, and scrape off any brim there."),
+s('fill-shot',['base:shot'],"Turn the base upside down with its peg in a roll of tape. Pour the shot through the round hole with a funnel and shake it into every chamber. Press a rubber foot into each recess. The one over the hole keeps the shot in.",pieces=['round-base','blocky-base']),
+s('fill-sand',['base:sand'],"Turn the base upside down with its peg in a roll of tape. Fill it with dry sand or fine gravel through the round hole, shaking it down. Press the stopper into the hole until it is flush.",pieces=['round-base','blocky-base','base-stopper']),
+s('roots',['base:roots'],"Turn the hub upside down and push each root in from below until it clicks: five in the round hub, four in the blocky one. Turn it over.",pieces=['round-root-hub','round-root','blocky-root-hub','blocky-root']),
+s('chargers',['magsafe','watch'],"Pass the charger's plug through the big hole in its holder from the front and slide the cable out along the slot. Push the charger straight in with both thumbs, white side out. Thin ribs grip it. If it is loose, put a ring of thin double-sided tape under it. Press the cable into the groove behind.",pieces=['magsafe-holder','watch-holder']),
+s('rocker',['iphone_cable:any'],"Press the plug into the rocker with its foot on the ledge. From behind the cup, tilt the rocker so that the cable points out at you, slide its two ears into the slots, then swing the cable end in. It can now slide and tilt a little, but not come out.",pieces=['iphone-cup-any-model','plug-rocker']),
+s('plug-fitted',['iphone_cable:fitted','airpods_cable'],"Push the cable's plug straight into the slot at the back of the cup, foot on the ledge. If it is loose, add a layer of thin tape at each edge.",pieces=['fitted-cup']),
+s('cable-groove',['cable'],"Press the cable round the bend under the cup and up into the groove."),
+s('ipad',['ipad'],"Squeeze the iPad level's two buttons and push it right down on the foot, with its ledge almost at the back. Let go and turn it clockwise until it clicks with the ledge straight behind. Drop one end of the iPad cable down the trunk and lay the rest along its groove, with about 40 cm free.",pieces=['ipad-level']),
+s('level',A,"Push the next level down, turn it clockwise until it clicks where the plan shows it, and check that both buttons stand out by a millimetre. Flush means keep turning.",repeat='each level, from the bottom up',pieces=['single-level','double-level']),
+s('hang',A,"Slide its holder down into the socket until it clicks, and drop the plug down the trunk, one at a time. The cable has to lie in its slot, below the rim, or the next piece won't go down.",repeat='each holder on this level'),
+s('empty',['layout has a level with no holder'],"This level only makes the trunk taller, so that the iPad has something to lean on. Its socket stays empty."),
+s('bend',['shape:bend'],"Click on the bend, leaning the way the plan shows. It leans the top that sits on it.",pieces=['bend']),
+s('bough',['shape:bough'],"Click on the extra short level, slide the bough into its socket, and give the bough a top of its own.",pieces=['bough']),
+s('stand-cable',['top:top-charging-stand'],"Lead one more USB-C cable up through the trunk before you click the stand on.",pieces=['top-charging-stand']),
+s('top',A,"Push the top down and turn it until it clicks. It locks the holders below it in place. Feel every joint: all the buttons should stand out."),
+s('route-base',['base:shot','base:sand'],"Tip the tree on its side, weave the cables behind the three tabs in the trench below, and lead them out at the back."),
+s('route-roots',['base:roots'],"Tip the tree on its side, lay the cables behind the two tabs below the hub, and lead them out between the two roots at the back."),
+s('carry',['base:shot','base:sand'],"Carry the tree with both hands under the base, which is heavy."),
+s('plug-in',A,"Plug in and try one device at a time."),
+s('first-iphone',['iphone_cable:any'],"The first time, set the iPhone's foot against the front lip, line its middle up with the mark and lower it until the plug finds the port. Press down and lean it back. The plug stays there for next time. After a change of phone or case, feel for it once more."),
+s('take-one-hand',['tipping one_handed is true'],"Pull a MagSafe device straight at you to take it off."),
+s('take-two-hands',['tipping one_handed is false','cable'],"Hold the trunk with one hand while you take a device off with the other. Lift a device on a cable straight up."),
+s('repair',A,"To change or repair a piece, start at the top: squeeze a joint's two buttons, turn that piece back and lift it off, still squeezing. The holder below it then lifts out by hand.")]
+json.dump(st,open('/home/claude/steps.json','w'))
+r=dict(never_let_a_visitor_choose=["AirPods 4 or 5 on MagSafe: their cases have no magnets made for it and would fall off. Offer the cable cup.","iPhone 16e on MagSafe: it has no magnets. Offer a cable cup.","iPhone Duo on MagSafe: not checked. Offer a cable cup, for the closed phone.","iPhone Duo in a case in the any-model cup. Its fitted cup takes a case.","An iPhone case thicker than 3 mm, or an AirPods case thicker than 2.5 mm, in any cup.","An iPhone in a case without MagSafe magnets on the MagSafe holder: it holds too weakly.","A set of devices whose layout is null, or that is over the limits. Suggest two trees.","A top that is not in the layout's tops list.","An iPad thicker than 18 mm with its case, or on a trunk shorter than 150 mm above the iPad level. The layouts see to that.","Pieces of the round and blocky styles in one tree. The joint fits, but clearances were only checked within a style. The five tops that carry no style go on both.","A bend or bough below a level that carries devices. Offer them at the very top, as in each layout. Offer one of them, not both, and only the default key dish on a bend or bough."],
+ height="trunk_top_mm is where the top clicks on, measured from the desk. With shot, MagSafe-only trees keep the 1.3 margin up to 220 mm (round) and 204 mm (blocky) in every layout. Above that it depends on the layout, so go by its own figures: the worst are 0.8 at 376 mm (round) and 0.92 at 360 mm (blocky). With sand or roots, nearly every tree is below 1.3 at any height.",
+ cable_devices="The sums take 20 N to pull a phone or AirPods case off its plug, which is on the safe side. Round trees with a cable cup mostly come to 1.2 or so even with shot. So tell everybody with a cable cup to hold the trunk with the other hand.",
+ cables="Every holder and an iPad send one cable down the trunk. The plug-in stand adds one. Up to 6 should fit, by an estimate.",
+ case_choice="Pick the fitted cup whose case thickness is nearest, the thicker one if in between. It is the thickness of the case's back and sides, not of phone and case together.",
+ brim="Pieces with brim true stand on a small foot. The 3MF does not switch the brim on, so tell the visitor to.",
+ any_or_fitted="The any-model cup needs no measuring of the phone or its case, and keeps working after a change of phone. A fitted cup guides the phone onto the plug by itself, uses less plastic and has no rocker, but fits one body and one case.",
+ bed="The bases need a bed of 180 x 180 mm. The root hub, the roots and everything else fit on 140 x 120 mm.")
+json.dump(r,open('/home/claude/rules.json','w'))

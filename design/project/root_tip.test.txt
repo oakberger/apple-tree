@@ -1,0 +1,44 @@
+{
+ "title": "Weight on one root",
+ "format": "5.160",
+ "target": 2,
+ "body": "rooted.roots[0]",
+ "inputs": [
+  "abs(round_twin.slide - 0.2 mm) <= 0.2 mm"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d1h9ytt62166136261;axis=z;parts=25jqv,1,0 2l21w,3,0 2mnn6,4,0 30c69,1,0 3nvwe,3,0 4i348,3,0 673u6,1,0 6x10l,1,0 72t4c,1,0 7umof,4,0 8q8dn,4,0 8tbus,1,0 9pzcz,1,0 9ulm2,1,0 a8zgb,29,0 agyu7,4,0 ajsjd,2,0 b08ar,1,0 bhhig,1,0 bxgwe,1,0 c9s1v,10,0 cayjk,1,0 ceg2w,3,0 d7ztj,1,0 dh2od,3,0 ear9z,6,0 f4kcr,1,0 ffyna,1,0 fo0fe,1,0 g70yk,1,0 gfxva,1,0 grtxt,1,0 h0w65,2,0 hqt61,1,0 ih1xw,1,0 is7q4,1,0 jj2z7,1,0 k14yp,1,0 keoad,1,0 kj7hw,1,0 kjiwg,1,0 kkf0m,1,0 mtgpu,1,0 ozt7m,1,0 pd4r1,1,0 ptjks,1,0 q9ee8,1,0 qam1m,1,0 qddsm,1,0 qgzh0,4,0 rakds,1,0 rn7sb,2,0 s5c39,6,0 sxkwx,1,0 ug643,1,0 vim8i,4,0 vnjy3,3,0 x8b2l,1,0 xal8n,1,0 xz6dz,1,0 yqkja,3,0 yugg2,1,1 zfgo9,2,0;yugg2:contact=36.4,148,36.4,50 -11,17.5,-11,17.5 0,21.5,1,21.5;yugg2:material=PETG;abs(round_twin.slide - 0.2 mm) <%3D 0.2 mm @ round_twin.slide:mm1:0.2 @ abs(round_twin.slide-0.2) <%3D 0.2=true;#=t6xxuv",
+  "touches": "0=1;0:yugg2=1;1=0",
+  "strength": "formed=",
+  "answer": "source=d1h9ytt62166136261;axis=z;solid=3834527273;strength=818258588;up=[0,0,1];asked=2561652826;seconds=10",
+  "edges": "81bc0z=x 139~139 37~148 near max0:139 max0:139,y 9~9 -11~17.5 near min0:8 max0:17,z 0~0 0~0 near min:0 min:0|arm curved [-0.01,0.99,0] from [51,8,0] to [139,17,18.48] 0t7z-facj-54-xd6g-jsey-@ng4b"
+ },
+ "partBox": [
+  [36.4,-11,0],
+  [148,17.5,21.5]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": "60 s",
+ "clamps": [
+  {
+   "name": "Dovetail",
+   "faces": [
+    "tongue flat [0.71,-0.71,0] from [42,-9.5,0] to [46,-5.5,21.5] 0t7z-lpm3-141-@cgcn",
+    "tongue flat [0.71,0.71,0] from [42,5.5,0] to [46,9.5,21.5] 0t7z-lpm3-141-@6rx7"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Desk",
+   "faces": [
+    "tongue flat [0,0,-1] from [37,-11,0] to [148,17.5,0] 0t7z-lpm3-59-@q84z"
+   ],
+   "spot": ["139 mm","9 mm",0],
+   "force": [0,0,"40 N"],
+   "supports": false
+  }
+ ]
+}

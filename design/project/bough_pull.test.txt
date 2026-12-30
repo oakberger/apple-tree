@@ -1,0 +1,47 @@
+{
+ "title": "Pull down on the bough (edited)",
+ "format": "5.160",
+ "target": 2,
+ "body": "reshaped.bough",
+ "inputs": [
+  "abs(round_module.slide - 0.2 mm) <= 0.2 mm"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d1h9ytt62166136261;axis=z;parts=25jqv,1,0 2l21w,3,0 2mnn6,4,0 30c69,1,0 3nvwe,3,0 4i348,3,0 673u6,1,0 6x10l,1,0 72t4c,1,0 7umof,5,0 8q8dn,4,0 8tbus,1,0 9pzcz,1,0 9ulm2,1,0 a8zgb,29,0 agyu7,4,0 ajsjd,2,0 b08ar,1,0 bhhig,1,0 bxgwe,1,0 c9s1v,10,0 cayjk,1,0 ceg2w,3,0 d7ztj,1,0 dh2od,3,1 ear9z,6,1 f4kcr,1,0 ffyna,1,0 fo0fe,1,0 g70yk,1,0 gfxva,1,0 grtxt,1,0 h0w65,2,0 hqt61,1,0 ih1xw,1,0 is7q4,1,0 jj2z7,1,0 k14yp,1,0 keoad,1,0 kjiwg,1,0 kkf0m,1,0 mtgpu,1,0 ozt7m,1,0 pd4r1,1,0 ptjks,1,0 q9ee8,1,0 qam1m,1,0 qddsm,1,1 qgzh0,4,0 rakds,1,0 rn7sb,2,0 s5c39,6,0 sxkwx,1,0 ug643,1,0 vim8i,4,0 vnjy3,3,0 x8b2l,1,0 xal8n,1,0 xz6dz,1,0 yqkja,3,0 yugg2,1,0 zfgo9,2,0;dh2od:contact=-97,-19,-35,-19 -23,23,-23,23 3.4,87,3.4,51;ear9z:contact=-97,-19,-97,-51 -23,23,-23,23 3.4,87,66,87;qddsm:contact=-97,-19,-23,-19 -23,23,-23,23 3.4,87,30,87;dh2od:material=PETG;abs(round_module.slide - 0.2 mm) <%3D 0.2 mm @ round_module.slide:mm1:0.2 @ abs(round_module.slide-0.2) <%3D 0.2=true;ear9z:layout=33400,411.2,-619.5,-0.5,51.7,78,46,83.6;#=mdql5c",
+  "touches": "0=1;0:dh2od=1;1=1;1:ear9z=1",
+  "strength": "formed=",
+  "answer": "source=d1h9ytt62166136261;axis=z;solid=1013317462;strength=2283411825;up=[0,0,1];asked=3020433545;seconds=12",
+  "edges": "17v45ij=x -164~-164 -94.2~-53.8 near min:-94.2 min:-94.2,y -4~-4 -20.2~20.2 median min0:-11 max:20.2,z 66~66 65.6~65.6 near min:65.6 min:65.6|bore hole [0,0,1] from [-85,-11,40.6] to [-63,11,87] 9jei-lpm3-298-@qiys"
+ },
+ "partBox": [
+  [-97,-23,3.4],
+  [-19,23,87]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": "60 s",
+ "clamps": [
+  {
+   "name": "Dovetail",
+   "faces": [
+    "tongue flat [-0.71,-0.71,0] from [-34,-9,3.4] to [-30.5,-5.5,29.8] 9jei-lpm3-141-@cgcn",
+    "tongue flat [-0.71,0.71,0] from [-34,5.5,3.4] to [-30.5,9,29.8] 9jei-lpm3-141-@6rx7"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Phone pulled",
+   "faces": [
+    "relief flat [0,0,1] from [-95.5,-21.5,65.6] to [-52.5,21.5,65.6] 9jei-lpm3-32-@u7p0"
+   ],
+   "through": ["-165.3 mm","-4 mm","66 mm"],
+   "force": [0,0,"-44.129925 N"]
+  }
+ ],
+ "original": {
+  "mark": 1910163031,
+  "setup": "{\"title\":\"Pull down on the bough\",\"target\":2,\"partBox\":[[-97,-23,3.4],[-19,23,87]],\"partUp\":[0,0,1],\"down\":[0,0,-1],\"clamps\":[{\"name\":\"Dovetail\",\"faces\":[\"tongue flat [-0.71,-0.71,0] from [-34,-9,3.4] to [-30.5,-5.5,29.8] 9jei-lpm3-141-@cgcn\",\"tongue flat [-0.71,0.71,0] from [-34,5.5,3.4] to [-30.5,9,29.8] 9jei-lpm3-141-@6rx7\"]}],\"forces\":[{\"name\":\"Phone pulled\",\"faces\":[\"relief flat [0,0,1] from [-95.5,-21.5,65.6] to [-52.5,21.5,65.6] 9jei-lpm3-32-@u7p0\"],\"through\":[-165.3,-4,66],\"newtons\":[0,0,-25]}],\"madeFor\":{\"loads\":\"source=dye7hr2166136261;axis=z;parts=2l21w,2,0 2mnn6,2,0 3nvwe,2,0 4i348,1,0 6x10l,1,0 a8zgb,18,0 agyu7,2,0 ajsjd,2,0 c9s1v,6,0 ceg2w,1,0 dh2od,2,1 ear9z,3,1 ffyna,1,0 fo0fe,1,0 h0w65,1,0 kjiwg,1,0 kkf0m,1,0 mtgpu,1,0 qam1m,1,0 qddsm,1,1 qgzh0,3,0 s5c39,4,0 vnjy3,2,0 yqkja,2,0 zfgo9,1,0;dh2od:contact=-97,-20,-35,-20 -23,23,-23,23 3.4,87,3.4,51;ear9z:contact=-97,-20,-97,-51 -23,23,-23,23 3.4,87,66,87;qddsm:contact=-97,-20,-23,-20 -23,23,-23,23 3.4,87,30,87;dh2od:material=PETG;abs(round_module.slide - 0.2 mm) <%3D 0.2 mm @ round_module.slide:mm1:0.2 @ abs(round_module.slide-0.2) <%3D 0.2=true;ear9z:layout=16700,294.2,-237.2,0,70.4,77,46,83.6;#=1d8570b\",\"touches\":\"0=1;0:dh2od=1;1=1;1:ear9z=1\",\"edges\":\"17v45ij=x -164~-164 -94.2~-53.8 near min:-94.2 min:-94.2,y -4~-4 -20.2~20.2 median min0:-11 max:20.2,z 66~66 65.6~65.6 near min:65.6 min:65.6|bore hole [0,0,1] from [-85,-11,40.6] to [-63,11,87] 9jei-lpm3-298-@qiys\"},\"format\":\"5.160\"}"
+ }
+}

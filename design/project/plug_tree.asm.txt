@@ -1,0 +1,55 @@
+partdown 3
+assembly "Round tree with plugs" {
+  use base = part("round_base.part")
+  use ballast = part("round_ballast.part")
+  use feet = part("rubber_foot.part", copies: 7)
+  use ipad = part("round_ipad.part")
+  use phone_level = part("round_module.part", height: 75 mm)
+  use watch_level = part("round_module.part", height: 75 mm)
+  use airpods_level = part("round_module.part", height: 75 mm)
+  use cap = part("round_cap.part")
+  use phone = part("round_iphone_any.part")
+  // The plug rides in a rocker that follows the phone
+  use rocker = part("plug_rocker.part")
+  use airpods = part("round_airpods_pro_3.part", mirror: yz)
+  use watch = part("round_watch.part", mirror: yz)
+  use watch_charger = part("watch_charger.part")
+  use phone_plug = part("usb_c_plug.part")
+  use airpods_plug = part("usb_c_plug.part")
+
+  // One-piece base, filled with shot, on rubber feet
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame desk = place(origin: [0, 0, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand = fixed(desk, base.floor, same_way: true)
+  joint fill = fixed(base.floor, ballast.floor, same_way: true)
+  joint stick_on = fixed(base.foot_seats, feet.glue)
+
+  joint click_1 = fixed(base.seat, ipad.foot_seat, same_way: true, offset_a: place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(90 deg), sin(90 deg), 0]))
+  // why: a phone in this cup leans back, so its level is turned forward by one click, clear of the iPad. The other two
+  // levels turn a click each way as well, so that nothing hangs over the phone
+  joint click_2 = fixed(ipad.seat, phone_level.foot, same_way: true, offset_a: place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(-120 deg), sin(-120 deg), 0]))
+  joint click_3 = fixed(phone_level.seat, watch_level.foot, same_way: true, offset_a: place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(240 deg), sin(240 deg), 0]))
+  joint click_4 = fixed(watch_level.seat, airpods_level.foot, same_way: true, offset_a: place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(-60 deg), sin(-60 deg), 0]))
+  joint click_5 = fixed(airpods_level.seat, cap.foot, same_way: true, offset_a: place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(-150 deg), sin(-150 deg), 0]))
+
+  // The cups use the same sockets as the MagSafe branches
+  joint hang_phone = fixed(phone_level.branch, phone.root, same_way: true)
+  joint hang_airpods = fixed(airpods_level.branch, airpods.root, same_way: true)
+  joint hang_watch = fixed(watch_level.branch, watch.root, same_way: true)
+  // The two springs of the rocker are drawn unpressed
+  fit rub = pressed(rocker, phone, by: 0.6 mm)
+  joint hold_rocker = fixed(phone.ears, rocker.pin, same_way: true)
+  joint plug_phone = fixed(rocker.plug, phone_plug.seat, same_way: true)
+  fit grip_phone = pressed(rocker, phone_plug, by: 0.15 mm)
+  joint plug_airpods = fixed(airpods.plug, airpods_plug.seat, same_way: true)
+  fit grip_airpods = pressed(airpods, airpods_plug, by: 0.15 mm)
+  joint seat_watch = fixed(watch.charger, watch_charger.back, same_way: true)
+  fit grip_watch = pressed(watch, watch_charger, by: 0.15 mm)
+
+  // The springs are drawn unbent, so each nose sinks a little into the crest it presses on
+  fit press_0 = pressed(ipad, base, by: 0.7 mm)
+  fit press_1 = pressed(phone_level, ipad, by: 0.7 mm)
+  fit press_2 = pressed(watch_level, phone_level, by: 0.7 mm)
+  fit press_3 = pressed(airpods_level, watch_level, by: 0.7 mm)
+  fit press_4 = pressed(cap, airpods_level, by: 0.7 mm)
+}

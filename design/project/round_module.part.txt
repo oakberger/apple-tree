@@ -1,0 +1,97 @@
+partdown 3
+part "Round trunk module" {
+  use ring = part("click_tester.part")
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 5, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  param height = 75 mm in 68..120 mm "Module height"
+  param waist = 34 mm in 33..42 mm "Waist, where the trunk narrows"
+  param cable_slot = 5 mm in 4..7 mm "Cable slot"
+  param slide = 0.2 mm in 0.1..0.4 mm "Gap round a branch tongue"
+  let p = ring.play
+  let g = slide
+
+  // Knuckle the branch grows from; its underside slopes, so it prints without supports
+  sketch knuckle_plan on xz { knuckle = polygon([[12 mm, height], [35 mm, height], [35 mm, height - 33.4 mm], [17.2 mm, height - 51.2 mm], [12 mm, height - 51.2 mm]]) & rect(80 mm, height, center: [0, height / 2]) }
+  knuckle = extrude(knuckle_plan, 27.6 mm, both: true)
+  knuckle_edges = fillet(edges(knuckle.front + knuckle.back, knuckle.right + knuckle.side(knuckle.edge[2])), 5 mm)
+
+  // why: a plain smooth outside, so that it wipes clean. Spigot on top, socket below
+  sketch skin on xz {
+    half = path([11 mm, 24.8 mm], line([11 mm, height - 9 mm]), line([10 mm, height - 7.4 mm]), line([10 mm, height + 21 mm]), line([14.7 mm, height + 21 mm]), line([16.3 mm, height + 19.4 mm]), line([16.3 mm, height + 17 mm]), line([14.7 mm, height + 15.4 mm]), line([14.7 mm, height + 13.4 mm]), line([ring.root_r, height + 11.5 mm]), line([ring.root_r, height - 0.4 mm]), line([21.2 mm, height - 0.4 mm]), line([21.6 mm, height]), line([22.2 mm, height]), line([23 mm, height - 0.8 mm]), line([23 mm, height - 18 mm]), spline([[22.4 mm, height - 25 mm], [19.6 mm, height - 32 mm], [waist / 2, height - 41 mm], [waist / 2 + 0.7 mm, 28 mm], [20.3 mm, 20 mm], [22.4 mm, 13 mm], [23 mm, 7 mm]], smooth: both), line([23 mm, 0.5 mm]), line([22.5 mm, 0]), line([21.6 mm, 0]), line([21.4 mm, 0.2 mm]), line([21.4 mm, 5.4 mm]), line([ring.root_r + p, 10.2 mm - p]), line([ring.root_r + p, 11.9 mm]), line([14.7 mm + p, 13.8 mm]), line([14.7 mm + p, 21 mm]))
+  }
+  body = revolve(skin, axis: y)
+
+  // Twelve lugs near the tip lock over the teeth in the next socket, and set the direction in steps of 30 degrees.
+  // Their undersides slope at 45 degrees, so they print cleanly
+  sketch lug_gaps on xy(height + 21 mm) { gaps = circle(r: 16.5 mm) - circle(r: 14.7 mm) - spin(polygon([[13 mm, -1.366 mm], [17 mm, -1.787 mm], [17 mm, 1.787 mm], [13 mm, 1.366 mm]]), count: 12, step: 30 deg) }
+  lugs = cut(lug_gaps, depth: 5.6 mm)
+
+  // Twelve notches that the two noses of the lock drop into
+  sketch notch_plan_12 on xy(height + 9.8 mm) { notches = spin(polygon([[ring.nose_r - 0.1 mm, -2.4 mm], [18 mm, -2.8 mm], [18 mm, 2.8 mm], [ring.nose_r - 0.1 mm, 2.4 mm]]), count: 12, step: 30 deg) }
+  notches = cut(notch_plan_12, depth: 9.8 mm)
+
+  // Lead-in slots between the twelve teeth
+  sketch entry_half on place(origin: [0, 0, 0], z: [sin(-5.6 deg), -cos(-5.6 deg), 0], x: [cos(-5.6 deg), sin(-5.6 deg), 0]) { entry_half = polygon([[13 mm, 9 mm], [16.3 mm + p, 9 mm], [16.3 mm + p, 19.9 mm], [13 mm, 23.2 mm + p]]) }
+  one_entry = cut(entry_half, axis: y, angle: 13.8 deg)
+  entries = spin(one_entry, count: 12, about: z)
+  // Room above the teeth, where the lugs turn 12 degrees to a stop
+  sketch room_half on place(origin: [0, 0, 0], z: [sin(6.2 deg), -cos(6.2 deg), 0], x: [cos(6.2 deg), sin(6.2 deg), 0]) { room_half = polygon([[13 mm, 13.65 mm - p], [16.3 mm + p, 16.95 mm], [16.3 mm + p, 19.9 mm], [13 mm, 23.2 mm + p]]) }
+  one_room = cut(room_half, axis: y, angle: 25.6 deg)
+  lug_rooms = spin(one_room, count: 12, about: z)
+
+  // why: the lugs carry the weight, this ring only stops them turning back. Squeezing its two buttons draws the
+  // two noses out of their notches. Printed in place: 0.4 mm gaps all round, held by four sloped lips and four thin ties
+  // that snap at the first squeeze
+  sketch pocket_plan on xy(10.5 mm) { pocket = rect(45 mm, 5.7 mm) - circle(r: 15.2 mm) - (circle(r: 40 mm) - circle(r: 21.8 mm)) }
+  nose_pockets = cut(pocket_plan, depth: 10.5 mm)
+  sketch window_plan on xy(5.4 mm) { window = rect(9.8 mm, 60 mm) + (rect(16 mm, 60 mm) & circle(r: 22.2 mm)) - circle(r: 19 mm) }
+  windows = cut(window_plan, depth: 5.4 mm)
+
+  sketch ring_plan on xy { ring_band = ellipse(w: 37.8 mm + ring.spring_t, h: 40.2 mm + ring.spring_t) - ellipse(w: 37.8 mm - ring.spring_t, h: 40.2 mm - ring.spring_t) + ((circle(r: 19.2 mm) - circle(r: 17.8 mm)) & (turn(rect(44 mm, 8 mm), 45 deg) + turn(rect(44 mm, 8 mm), 135 deg))) }
+  spring_ring = extrude(ring_plan, 5 mm)
+  sketch nose_side on xz { nose = polygon([[19.5 mm, 0], [18.4 mm, 0], [ring.nose_r, 2.9 mm], [ring.nose_r, 8.2 mm], [ring.nose_r + 1 mm, 9.2 mm], [17.4 mm, 9.2 mm], [18.2 mm, 10 mm], [19.6 mm, 10 mm]]) }
+  nose_right = extrude(nose_side, 4.9 mm, both: true)
+  nose_left = mirror(nose_right, across: yz)
+  sketch taper_plan on xy(10.2 mm) { taper = spin(polygon([[15 mm, 2.2 mm], [17 mm, 2.46 mm], [17 mm, 2.7 mm], [15 mm, 2.7 mm]]) + polygon([[15 mm, -2.2 mm], [17 mm, -2.46 mm], [17 mm, -2.7 mm], [15 mm, -2.7 mm]]), count: 2, step: 180 deg) }
+  nose_taper = cut(taper_plan, depth: 10.2 mm)
+  sketch button_plan on xy { button = (rect(9 mm, 60 mm) & circle(r: 24.2 mm)) + polygon([[-8.2 mm, 18.6 mm], [8.2 mm, 18.6 mm], [4.5 mm, 21.6 mm], [-4.5 mm, 21.6 mm]]) + polygon([[-8.2 mm, -18.6 mm], [8.2 mm, -18.6 mm], [4.5 mm, -21.6 mm], [-4.5 mm, -21.6 mm]]) - circle(r: 19.4 mm) }
+  buttons = extrude(button_plan, 5 mm)
+
+  sketch ring_slope on place(origin: [0, 0, 0], z: [sin(52 deg), -cos(52 deg), 0], x: [cos(52 deg), sin(52 deg), 0]) { ring_slope = polygon([[19.5 mm, 0], [20.9 mm, 0], [20.9 mm, 2.17 mm], [19.5 mm, 0.77 mm]]) }
+  one_slope = cut(ring_slope, axis: y, angle: 14 deg)
+  sketch lip_half on place(origin: [0, 0, 0], z: [sin(50 deg), -cos(50 deg), 0], x: [cos(50 deg), sin(50 deg), 0]) { lip = polygon([[22 mm, 0], [19.9 mm, 0], [19.9 mm, 0.6 mm], [21.4 mm, 2.1 mm], [22 mm, 2.1 mm]]) }
+  one_lip = revolve(lip_half, axis: y, angle: 10 deg)
+  sketch other_slope on place(origin: [0, 0, 0], z: [sin(142 deg), -cos(142 deg), 0], x: [cos(142 deg), sin(142 deg), 0]) { ring_slope = polygon([[19.5 mm, 0], [20.9 mm, 0], [20.9 mm, 2.17 mm], [19.5 mm, 0.77 mm]]) }
+  two_slope = cut(other_slope, axis: y, angle: 14 deg)
+  sketch other_lip on place(origin: [0, 0, 0], z: [sin(140 deg), -cos(140 deg), 0], x: [cos(140 deg), sin(140 deg), 0]) { lip = polygon([[22 mm, 0], [19.9 mm, 0], [19.9 mm, 0.6 mm], [21.4 mm, 2.1 mm], [22 mm, 2.1 mm]]) }
+  two_lip = revolve(other_lip, axis: y, angle: 10 deg)
+  slopes_a = spin(one_slope, count: 2, about: z)
+  slopes_b = spin(two_slope, count: 2, about: z)
+  lips = spin(one_lip + two_lip, count: 2, about: z)
+  sketch tie_plan on xy { ties = (turn(rect(44 mm, 0.6 mm), 45 deg) + turn(rect(44 mm, 0.6 mm), 135 deg)) & (circle(r: 20.1 mm) - circle(r: 19.2 mm)) }
+  ties = extrude(tie_plan, 0.3 mm)
+
+  // The branch's tongue slides down into this dovetail
+  sketch tongue_plan on xy(height) { dovetail = polygon([[37 mm, -5.5 mm - g], [34 mm + g, -5.5 mm - g], [30.5 mm + g, -9 mm - g], [24.5 mm - g, -9 mm - g], [24.5 mm - g, 9 mm + g], [30.5 mm + g, 9 mm + g], [34 mm + g, 5.5 mm + g], [37 mm, 5.5 mm + g]]) }
+  tongue_slot = cut(tongue_plan, depth: 30.8 mm)
+
+  // Notch that the tongue's spring clicks into
+  sketch notch_plan on xz { notch = polygon([[25 mm, height - 25.6 mm], [24.3 mm, height - 25.4 mm], [23.4 mm, height - 24.5 mm], [23.4 mm, height - 22.5 mm], [24.3 mm, height - 21.6 mm], [25 mm, height - 21.4 mm]]) }
+  notch = cut(notch_plan, depth: 18.4 mm, both: true)
+
+  // The next module's rim covers the tongue's lug here, so a branch can't lift out
+  sketch lug_plan on xy(height) { lug = rect(6.4 mm, 18 mm + 2 * g, center: [21.6 mm, 0]) }
+  lug_slot = cut(lug_plan, depth: 7.8 mm)
+
+  // A cable drops into the bore through this slot before the next module goes on
+  sketch slot_plan on xy(height + 21 mm) { way = rect(20 mm, cable_slot, center: [16 mm, 0]) }
+  cable_way = cut(slot_plan, depth: 25.4 mm)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame branch = place(origin: [0, 0, height - 30 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, height], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

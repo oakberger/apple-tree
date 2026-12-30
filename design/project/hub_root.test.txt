@@ -1,0 +1,70 @@
+{
+ "title": "Round hub, weight on one root",
+ "format": "5.160",
+ "target": 2,
+ "body": "rooted.hub",
+ "inputs": [
+  "abs(round_twin.slide - 0.2 mm) <= 0.2 mm"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d1h9ytt62166136261;axis=z;parts=25jqv,1,0 2l21w,3,0 2mnn6,4,0 30c69,1,0 3nvwe,3,0 4i348,3,0 673u6,1,0 6x10l,1,0 72t4c,1,0 7umof,5,5 8q8dn,4,0 8tbus,1,0 9pzcz,1,0 9ulm2,1,0 a8zgb,29,0 agyu7,4,0 ajsjd,2,0 b08ar,1,0 bhhig,1,0 bxgwe,1,0 c9s1v,10,0 cayjk,1,0 ceg2w,3,0 d7ztj,1,0 dh2od,3,1 ear9z,6,0 f4kcr,1,0 ffyna,1,0 fo0fe,1,0 g70yk,1,0 gfxva,1,0 grtxt,1,0 h0w65,2,0 hqt61,1,0 ih1xw,1,0 is7q4,1,0 jj2z7,1,0 k14yp,1,0 keoad,1,0 kj7hw,1,0 kjiwg,1,0 kkf0m,1,0 mtgpu,1,0 ozt7m,1,0 pd4r1,1,0 ptjks,1,0 q9ee8,1,0 qam1m,1,0 qddsm,1,0 qgzh0,4,0 rakds,1,0 rn7sb,2,0 s5c39,6,0 sxkwx,1,0 ug643,1,0 vim8i,4,0 vnjy3,3,0 x8b2l,1,0 xal8n,1,0 xz6dz,1,0 yqkja,3,0 zfgo9,2,0;7umof:contact=-50,50,-50,-50,-11,7.2,31.2,-29.2,-12.5,17.5,50,50 -50,50,-50,-50,-50,19.2,23,-36.4,-0.8,5.4,50,50 0,55,0,0,0,0,0,20.5,20.5,20.5,20.5,20.5;dh2od:contact=-50,50,-35,35 -50,50,-24.2,24.2 0,55,34,55;dh2od:material=PETG;abs(round_twin.slide - 0.2 mm) <%3D 0.2 mm @ round_twin.slide:mm1:0.2 @ abs(round_twin.slide-0.2) <%3D 0.2=true;7umof:layout=15900,92.3,0,0,9.8,100,100,55;#=tn0s80",
+  "touches": "0=1;0:dh2od=1;1=1;1:7umof=1;2=1;2:7umof=1;3=1;3:7umof=1;4=1;4:7umof=1",
+  "strength": "formed=",
+  "answer": "source=d1h9ytt62166136261;axis=z;solid=3555112648;strength=2072239313;up=[0,0,1];asked=2442866273;seconds=16",
+  "edges": "1bkdrcf=x 0~0 -9.7~9.7 middle max0:-5.7 min1:5.7,y -43~-43 -50~-36.8 median max0:-42 min:-50,z 20.5~20.5 20.5~20.5 near min:20.5 min:20.5|slots flat [0.71,0.71,0] from [-9.7,-46,0] to [-5.7,-42,20.5] 0t7z-em1k-141-r6g4-wl9d-@kdgu|slots flat [-0.71,0.71,0] from [5.7,-46,0] to [9.7,-42,20.5] 0t7z-r8c9-141-ioft-cw94-@u3ve;2zdt1x=x 7.7~7.7 5.7~9.7 middle max:9.7 min:5.7,y -44~-44 -46~-42 middle min:-46 max:-42,z 4~4 0~20.5 near min:0 max:20.5;197fnth=x -7.7~-7.7 -9.7~-5.7 middle min:-9.7 max:-5.7,y -44~-44 -46~-42 middle min:-46 max:-42,z 4~4 0~20.5 near min:0 max:20.5;lw1rw4=x 0~0 -9.7~9.7 middle min:-9.7 max:9.7,y -36.8~-36.8 -36.8~-36.8 near min:-36.8 min:-36.8,z 17~17 0~20.5 near max:20.5 min0:10.2|one_notch flat [0,0,-1] from [-9.5,-36.8,10.2] to [9.5,-35.9,10.2] 0t7z-lpm3-100-@dpkm"
+ },
+ "partBox": [
+  [-50,-50,0],
+  [50,50,55]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": "60 s",
+ "clamps": [
+  {
+   "name": "Trunk",
+   "faces": [
+    "body flat [0,0,1] from [-14.7,-14.7,55] to [14.7,14.7,55] 0t7z-bqqz-42-6pcz-7dgq-@gt86"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Roof",
+   "faces": [
+    "slots flat [0,0,-1] from [-9.7,-50,20.5] to [9.7,-36.8,20.5] 0t7z-btwd-81-mgyg-3o07-@bw6c"
+   ],
+   "spot": [0,"-43 mm","20.5 mm"],
+   "force": [0,0,"40 N"],
+   "supports": false
+  },
+  {
+   "name": "Flank",
+   "faces": [
+    "slots flat [-0.71,0.71,0] from [5.7,-46,0] to [9.7,-42,20.5] 0t7z-r8c9-141-ioft-cw94-@u3ve"
+   ],
+   "spot": ["7.7 mm","-44 mm","4 mm"],
+   "force": [0,"-146 N",0],
+   "supports": false
+  },
+  {
+   "name": "Flank 2",
+   "faces": [
+    "slots flat [0.71,0.71,0] from [-9.7,-46,0] to [-5.7,-42,20.5] 0t7z-em1k-141-r6g4-wl9d-@kdgu"
+   ],
+   "spot": ["-7.7 mm","-44 mm","4 mm"],
+   "force": [0,"-146 N",0],
+   "supports": false
+  },
+  {
+   "name": "Back",
+   "faces": [
+    "slots flat [0,-1,0] from [-9.7,-36.8,0] to [9.7,-36.8,20.5] 0t7z-rmna-83-wgnl-4pr4-@8iks"
+   ],
+   "spot": [0,"-36.8 mm","17 mm"],
+   "force": [0,"292 N",0],
+   "supports": false
+  }
+ ]
+}

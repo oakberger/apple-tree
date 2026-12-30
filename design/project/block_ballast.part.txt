@@ -1,0 +1,18 @@
+partdown 3
+part "Steel shot, blocky base" {
+  use base = part("block_base.part")
+  // rough: loose shot, drawn a little short of the chambers at the density it packs to
+  material "Steel shot, packed" (density: 4500 kg/m3)
+  color "#8d9196"
+  bought
+  designation "Steel shot 2 mm, 4.5 kg"
+  sketch low_sq on xy(base.wall + 0.2 mm) { low = offset(rect(base.size - 2 * base.wall, base.size - 2 * base.wall, corner: 3 mm) - circle(r: 21 mm) - rect(24 mm, base.edge, center: [0, base.edge / 2]) - (rect(200 mm, 1.8 mm) + rect(1.8 mm, 200 mm) + repeat(rect(200 mm, 1.8 mm), at: [[0, 39 mm], [0, -39 mm]]) + repeat(rect(1.8 mm, 200 mm), at: [[39 mm, 0], [-39 mm, 0]])), -0.3 mm) }
+  low = extrude(low_sq, 16.2 mm - base.wall)
+  sketch fill_1_plan on xy(16.2 mm) { fill_1 = offset(rect(base.size - 2 * base.wall, base.size - 2 * base.wall, corner: 3 mm) - circle(r: 21 mm) - (rect(200 mm, 1.8 mm) + rect(1.8 mm, 200 mm) + repeat(rect(200 mm, 1.8 mm), at: [[0, 39 mm], [0, -39 mm]]) + repeat(rect(1.8 mm, 200 mm), at: [[39 mm, 0], [-39 mm, 0]])), -0.3 mm) }
+  fill_1 = extrude(fill_1_plan, base.height - 13 mm - 16.4 mm)
+  sketch fill_2_plan on xy(16.2 mm) { fill_2 = offset(rect(base.size - 42 mm, base.size - 42 mm, corner: 3 mm) - circle(r: 21 mm) - (rect(200 mm, 1.8 mm) + rect(1.8 mm, 200 mm) + repeat(rect(200 mm, 1.8 mm), at: [[0, 39 mm], [0, -39 mm]]) + repeat(rect(1.8 mm, 200 mm), at: [[39 mm, 0], [-39 mm, 0]])), -0.3 mm) }
+  fill_2 = extrude(fill_2_plan, base.height - 8 mm - 16.4 mm)
+  sketch link_plan on xy(base.wall + 2 mm) { link = rect(2 * base.edge - 24 mm, 2 * base.edge - 24 mm) - rect(2 * base.edge - 42 mm, 2 * base.edge - 42 mm) + rect(66 mm, 66 mm) - rect(54 mm, 54 mm) + repeat(rect(18 mm, 6 mm), at: [[39 mm, -28 mm], [-39 mm, -28 mm], [39 mm, 28 mm], [-39 mm, 28 mm]]) - rect(25 mm, base.edge, center: [0, base.edge / 2]) }
+  link = extrude(link_plan, 11 mm)
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,21 @@
+partdown 3
+part "USB-C plug" {
+  // rough: the cable's own plug, at the largest size that Apple's guidelines allow
+  material "Polycarbonate"
+  color "#ffffff"
+  bought
+  designation "USB-C charge cable, 2 m"
+  param plug_w = 12.35 mm in 7..12.5 mm "Plug body width"
+  param plug_t = 6.5 mm in 4..7 mm "Plug body thickness"
+  param plug_len = 18 mm in 12..18 mm "Plug body length"
+  param cable_d = 4 mm in 3..4.6 mm "Charge cable"
+  param rise = 0 mm in 0..2 mm "Plug body above the shelf, as much as the case is thick"
+  let foot = rise - plug_len
+  sketch body_plan on xy(foot) { body = rect(plug_w, plug_t, corner: 3 mm) }
+  body = extrude(body_plan, plug_len)
+  sketch tip_plan on xy(rise) { tip = rect(8.25 mm, 2.4 mm, corner: 1.15 mm) }
+  tip = extrude(tip_plan, 6.65 mm)
+  sketch neck_plan on xy(foot) { neck = circle(d: cable_d + 0.6 mm) }
+  neck = extrude(neck_plan, 6 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [0, 0, 1])
+}

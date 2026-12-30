@@ -1,0 +1,52 @@
+partdown 3
+assembly "Blocky tree" {
+  param ipad_turn = 90 deg in -180..180 deg "iPad ledge: 90 is behind, -90 in front"
+  param phone_turn = 0 deg in -180..180 deg "iPhone level turn, 30 deg clicks"
+  param twin_turn = 0 deg in -180..180 deg "AirPods and Watch level turn, 30 deg clicks"
+
+  use base = part("block_base.part")
+  use ballast = part("block_ballast.part")
+  use feet = part("rubber_foot.part", copies: 4)
+  use ipad = part("block_ipad.part")
+  use phone_module = part("block_module.part", height: 75 mm)
+  use twin = part("block_twin.part", height: 120 mm)
+  use cap = part("block_cap.part")
+  use phone = part("block_magsafe.part")
+  use airpods = part("block_magsafe.part", mirror: yz)
+  use watch = part("block_watch.part")
+  use phone_charger = part("magsafe_charger.part")
+  use airpods_charger = part("magsafe_charger.part")
+  use watch_charger = part("watch_charger.part")
+
+  // One-piece base, filled with shot, on rubber feet
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame desk = place(origin: [0, 0, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand = fixed(desk, base.floor, same_way: true)
+  joint fill = fixed(base.floor, ballast.floor, same_way: true)
+  joint stick_on = fixed(base.foot_seats, feet.glue)
+
+  // Trunk: every module pushes down onto the one below, turns 12 degrees and locks
+  joint click_1 = fixed(base.seat, ipad.foot_seat, same_way: true, offset_a: place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(ipad_turn), sin(ipad_turn), 0]))
+  joint click_2 = fixed(ipad.seat, phone_module.foot, same_way: true, offset_a: place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(phone_turn - ipad_turn), sin(phone_turn - ipad_turn), 0]))
+  joint click_3 = fixed(phone_module.seat, twin.foot, same_way: true, offset_a: place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(twin_turn - phone_turn), sin(twin_turn - phone_turn), 0]))
+  joint click_4 = fixed(twin.seat, cap.foot, same_way: true)
+
+  // Branches click down into their sockets
+  joint hang_phone = fixed(phone_module.branch, phone.root, same_way: true)
+  joint hang_airpods = fixed(twin.branch_b, airpods.root, same_way: true)
+  joint hang_watch = fixed(twin.branch, watch.root, same_way: true)
+
+  // Apple's own chargers, pushed into their seats
+  joint seat_phone = fixed(phone.charger, phone_charger.back, same_way: true)
+  fit grip_phone = pressed(phone, phone_charger, by: 0.15 mm)
+  joint seat_airpods = fixed(airpods.charger, airpods_charger.back, same_way: true)
+  fit grip_airpods = pressed(airpods, airpods_charger, by: 0.15 mm)
+  joint seat_watch = fixed(watch.charger, watch_charger.back, same_way: true)
+  fit grip_watch = pressed(watch, watch_charger, by: 0.15 mm)
+
+  // The springs are drawn unbent, so each nose sinks a little into the crest it presses on
+  fit press_0 = pressed(ipad, base, by: 0.7 mm)
+  fit press_1 = pressed(phone_module, ipad, by: 0.7 mm)
+  fit press_2 = pressed(twin, phone_module, by: 0.7 mm)
+  fit press_3 = pressed(cap, twin, by: 0.7 mm)
+}

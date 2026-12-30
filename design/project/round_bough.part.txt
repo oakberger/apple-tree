@@ -1,0 +1,58 @@
+partdown 3
+part "Round bough" {
+  use ring = part("click_tester.part")
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 5, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  param reach = 74 mm in 72..90 mm "Distance from the trunk"
+  param height = 66 mm in 64..90 mm "Height of its joint"
+  param cable_d = 3.4 mm in 2.5..4.5 mm "Charger cable"
+
+  // One bent limb, cut flat below so that it stands on the bed
+  limb = tube(along: [[30 mm, 0, 18 mm], [reach, 0, 18 mm], [reach, 0, height - 8 mm]], d: 35 mm, bend: 25 mm)
+  sketch trim_plan on xz { root_end = rect(40 mm, 80 mm, center: [15.4 mm, 20 mm]) + rect(200 mm, 20 mm, center: [60 mm, -6.6 mm]) }
+  trim = cut(trim_plan)
+  // Head that swells to the size of a joint
+  sketch head_half on xz { half = path([reach, height - 20 mm], line([reach + 17 mm, height - 20 mm]), spline([[reach + 18.4 mm, height - 15 mm], [reach + 21.6 mm, height - 9 mm], [reach + 23 mm, height - 4 mm]], smooth: end), line([reach + 23 mm, height - 0.8 mm]), line([reach + 22.2 mm, height]), line([reach, height])) }
+  head = revolve(head_half, axis: y, at: reach)
+
+  // The usual spigot on top
+  sketch spigot_half on xz { half = path([reach, height - 2 mm], line([reach, height + 21 mm]), line([reach + 14.7 mm, height + 21 mm]), line([reach + 16.3 mm, height + 19.4 mm]), line([reach + 16.3 mm, height + 17 mm]), line([reach + 14.7 mm, height + 15.4 mm]), line([reach + 14.7 mm, height + 13.4 mm]), line([reach + ring.root_r, height + 11.5 mm]), line([reach + ring.root_r, height - 2 mm])) }
+  spigot = revolve(spigot_half, axis: y, at: reach)
+
+  // Twelve lugs near the tip lock over the teeth in the next socket, and set the direction in steps of 30 degrees.
+  // Their undersides slope at 45 degrees, so they print cleanly
+  sketch lug_gaps on xy(height + 21 mm) { gaps = move(circle(r: 16.5 mm) - circle(r: 14.7 mm) - spin(polygon([[13 mm, -1.366 mm], [17 mm, -1.787 mm], [17 mm, 1.787 mm], [13 mm, 1.366 mm]]), count: 12, step: 30 deg), by: [reach, 0]) }
+  lugs = cut(lug_gaps, depth: 5.6 mm)
+
+  // Twelve notches that the two noses of the lock drop into
+  sketch notch_plan_12 on xy(height + 9.8 mm) { notches = move(spin(polygon([[ring.nose_r - 0.1 mm, -2.4 mm], [18 mm, -2.8 mm], [18 mm, 2.8 mm], [ring.nose_r - 0.1 mm, 2.4 mm]]), count: 12, step: 30 deg), by: [reach, 0]) }
+  notches = cut(notch_plan_12, depth: 9.8 mm)
+  sketch relief_plan on xy(height) { relief = circle(r: 21.5 mm, center: [reach, 0]) - circle(r: ring.root_r, center: [reach, 0]) }
+  relief = cut(relief_plan, depth: 0.4 mm)
+
+  // Tongue that drops into any module, with a spring that clicks into its notch
+  sketch tongue_plan on xy(3.4 mm) { tongue = polygon([[40 mm, -5.5 mm], [34 mm, -5.5 mm], [30.5 mm, -9 mm], [24.5 mm, -9 mm], [24.5 mm, 9 mm], [30.5 mm, 9 mm], [34 mm, 5.5 mm], [40 mm, 5.5 mm]]) }
+  tongue = extrude(tongue_plan, 26.4 mm)
+  sketch nose_plan on xz { nose = polygon([[25 mm, 4.7 mm], [24.5 mm, 4.7 mm], [23.6 mm, 5.9 mm], [23.6 mm, 7.1 mm], [24.5 mm, 8 mm], [25 mm, 8 mm]]) }
+  nose = extrude(nose_plan, 18 mm, both: true)
+  sketch slit_plan on xz { slit = rect(1.2 mm, 18 mm, center: [27.2 mm, 11 mm], corner: 0.5 mm) }
+  slit = cut(slit_plan)
+
+  // Lug that the next module's rim covers
+  sketch lug_plan on xz(-9 mm) { lug = polygon([[26 mm, 29.8 mm], [19 mm, 29.8 mm], [19 mm, 27.6 mm], [24.1 mm, 22.5 mm], [26 mm, 22.5 mm]]) }
+  lug = extrude(lug_plan, 17 mm)
+
+  // why: the bore is wide enough for a whole plug, which comes out through the window next to the trunk
+  bore = cut(along: [[47 mm, 0, 18.6 mm], [reach, 0, 18.6 mm], [reach, 0, height + 30 mm]], d: 22 mm, bend: 22 mm)
+  sketch window_plan on xy(60 mm) { window = slot(from: [47.5 mm, 0], to: [58 mm, 0], width: 14 mm) }
+  window = cut(window_plan, depth: 40 mm)
+  sketch groove_plan on yz(52 mm) { groove = polygon([[-cable_d / 2 - 0.6 mm, 25.6 mm], [cable_d / 2 + 0.6 mm, 25.6 mm], [cable_d / 2 + 0.6 mm, 40 mm], [-cable_d / 2 - 0.6 mm, 40 mm]]) }
+  groove = cut(groove_plan, depth: 35 mm)
+
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [reach, 0, height], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [60 mm, 0, 3.4 mm], z: [0, 0, -1])
+}

@@ -1,0 +1,4 @@
+print-files/
+apple-tree-full-backup.zip
+__pycache__/
+.DS_Store

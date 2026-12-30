@@ -1,0 +1,44 @@
+partdown 3
+assembly "Apple device trees" {
+  param apart = 300 mm in 260..400 mm "Distance between the two trees"
+  param reshaped_at = 520 mm in 450..700 mm "Where the reshaped tree stands"
+  param ipad_turn = 90 deg in -180..180 deg "iPad ledge: 90 is behind, -90 in front"
+  param phone_turn = 0 deg in -180..180 deg "iPhone level turn, 30 deg clicks"
+  param twin_turn = 0 deg in -180..180 deg "AirPods and Watch level turn, 30 deg clicks"
+
+  use round = assembly("round_tree.asm", ipad_turn: ipad_turn, phone_turn: phone_turn, twin_turn: twin_turn)
+  use blocky = assembly("block_tree.asm", ipad_turn: ipad_turn, phone_turn: phone_turn, twin_turn: twin_turn)
+  // The round tree again, with a bend and a bough to show how the pieces change its shape
+  use reshaped = assembly("reshaped_tree.asm")
+  // Other tops for the same joint, standing beside the trees
+  use tops = assembly("other_tops.asm")
+  // The same trees with holders for ordinary cables in place of the MagSafe branches
+  use plugs = assembly("plug_tree.asm")
+  use short = assembly("plug_tree_block.asm")
+  // A fitted cup for every other iPhone and AirPods, in a block of their own beside the tops
+  use cups = assembly("other_cups.asm")
+  // Trees that stand on printed roots, with nothing bought but the chargers
+  use rooted = assembly("round_root_tree.asm")
+  use rooted_blocky = assembly("block_root_tree.asm")
+  frame roots_a = place(origin: [-apart / 2 - 1010 mm, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame roots_b = place(origin: [-apart / 2 - 1390 mm, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint place_rooted = fixed(roots_a, rooted.floor, same_way: true)
+  joint place_rooted_blocky = fixed(roots_b, rooted_blocky.floor, same_way: true)
+  use stopper = part("fill_stopper.part")
+  frame by_roots = place(origin: [-apart / 2 - 1200 mm, -90 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint place_stopper = fixed(by_roots, stopper.floor, same_way: true)
+  frame far_left = place(origin: [-apart / 2 - 330 mm, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame farthest = place(origin: [-apart / 2 - 640 mm, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame left = place(origin: [-apart / 2, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame right = place(origin: [apart / 2, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame far_right = place(origin: [reshaped_at, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame beside = place(origin: [reshaped_at + 240 mm, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint place_tops = fixed(beside, tops.floor, same_way: true)
+  joint place_plugs = fixed(far_left, plugs.floor, same_way: true)
+  frame beyond = place(origin: [reshaped_at + 720 mm, 60 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint place_cups = fixed(beyond, cups.floor, same_way: true)
+  joint place_short = fixed(farthest, short.floor, same_way: true)
+  joint place_round = fixed(left, round.floor, same_way: true)
+  joint place_blocky = fixed(right, blocky.floor, same_way: true)
+  joint place_reshaped = fixed(far_right, reshaped.floor, same_way: true)
+}

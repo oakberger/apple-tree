@@ -1,0 +1,113 @@
+partdown 3
+part "AirPods 5, AirPods 4: round cup" {
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 6, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+
+  // The bare body, from Apple's drawing and specifications. Both cases have the same size.
+  param case_t = 0 mm in 0..2.5 mm "Case thickness, 0 without a case"
+  param dev_w = 50.1 mm in 48.1..52.1 mm "AirPods case width"
+  param dev_t = 21.2 mm in 20.2..22.2 mm "AirPods case thickness"
+  param port_back = 10.6 mm in 10..11.2 mm "Back to the middle of the port"
+  param gap = 0.3 mm in 0.1..0.6 mm "Gap on each side"
+  // rough: the defaults are the largest plug that Apple's guidelines allow. Measure the cable's plug and set these
+  param plug_w = 12.35 mm in 7..12.5 mm "Plug body width"
+  param plug_t = 6.5 mm in 4..7 mm "Plug body thickness"
+  param plug_len = 18 mm in 12..18 mm "Plug body length"
+  param cable_d = 4 mm in 3..4.6 mm "Charge cable"
+  let cx = 80 mm
+  let zs = 41 mm
+  let bed = -0.6 mm
+  let s = sin(5 deg)
+  let c = cos(5 deg)
+  let pb = port_back + case_t
+  let y0 = (port_back + case_t) * c - 2.5 mm
+  let hw = dev_w / 2 + case_t + gap
+  let t = dev_t + 2 * case_t + gap + 0.2 mm
+  let w = hw + 3.2 mm
+  let back = y0 + 5.4 mm
+  let front = y0 - t / c - 3.4 mm
+  let tape = 0.5 mm
+  // The plug stands as far above the shelf as the case is thick, so that it reaches the port
+  let foot = min(case_t, 3 mm) - plug_len
+
+  // why: one limb that ends in a cup, like the key dishes. It stands on its flat underside and flares at 45 degrees
+  // at most, so it prints without supports
+  sketch limb_view on xz(-8.6 mm) { outline = path([24 mm, bed], line([40 mm, bed]), spline([[44.14 mm, 2.48 mm], [49 mm, 4 mm], [53.86 mm, 2.48 mm], [58 mm, bed]]), line([cx, bed]), line([cx, 31 mm]), spline([[62 mm, 30.4 mm], [50 mm, 28.8 mm], [40 mm, 29.8 mm]], smooth: end), line([24 mm, 29.8 mm])) }
+  limb = extrude(limb_view, 20.2 mm)
+  soft = fillet(edges(limb.start + limb.end, limb.sides), 4 mm)
+  sketch cup_0 on xy(-0.6 mm) { outline = rect(2 * (12.5 mm), 8.6 mm - (-12.6 mm), center: [cx, (-12.6 mm + 8.6 mm) / 2], corner: 9 mm) }
+  sketch cup_1 on xy(12 mm) { outline = rect(2 * (13 mm), 8.6 mm - (-12.6 mm), center: [cx, (-12.6 mm + 8.6 mm) / 2], corner: 9 mm) }
+  sketch cup_2 on xy(20 mm) { outline = rect(2 * (max(w - 19.2 mm, 13.9 mm)), 10 mm - (-13.4 mm), center: [cx, (-13.4 mm + 10 mm) / 2], corner: 9.5 mm) }
+  sketch cup_3 on xy(29 mm) { outline = rect(2 * (max(w - 12.2 mm, 17 mm)), 12.2 mm - (-15.8 mm), center: [cx, (-15.8 mm + 12.2 mm) / 2], corner: 10.5 mm) }
+  sketch cup_4 on xy(37 mm) { outline = rect(2 * (w - 5.2 mm), back - (front + 0.3 mm), center: [cx, (front + 0.3 mm + back) / 2], corner: 11.5 mm) }
+  sketch cup_5 on xy(44 mm) { outline = rect(2 * (w - 1.4 mm), back - (front), center: [cx, (front + back) / 2], corner: 12 mm) }
+  sketch cup_6 on xy(52 mm) { outline = rect(2 * (w), back - (front), center: [cx, (front + back) / 2], corner: 12 mm) }
+  sketch cup_7 on xy(75 mm) { outline = rect(2 * (w), back - (front), center: [cx, (front + back) / 2], corner: 12 mm) }
+  cup = loft([cup_0, cup_1, cup_2, cup_3, cup_4, cup_5, cup_6, cup_7])
+  sketch root_plan on xz { root_end = rect(20 mm, 80 mm, center: [25.4 mm, 20 mm]) }
+  root_end = cut(root_plan)
+
+  // Tongue that drops into any module, with a spring that clicks into its notch
+  sketch tongue_plan on xy(-0.6 mm) { tongue = polygon([[38 mm, -5.5 mm], [35.4 mm, -5.5 mm], [35.4 mm, -5.5 mm], [34 mm, -5.5 mm], [30.5 mm, -9 mm], [24.5 mm, -9 mm], [24.5 mm, 9 mm], [30.5 mm, 9 mm], [34 mm, 5.5 mm], [38 mm, 5.5 mm]]) }
+  tongue = extrude(tongue_plan, 30.4 mm)
+  sketch nose_plan on xz { nose = polygon([[25 mm, 4.7 mm], [24.5 mm, 4.7 mm], [23.6 mm, 5.9 mm], [23.6 mm, 7.1 mm], [24.5 mm, 8 mm], [25 mm, 8 mm]]) }
+  nose = extrude(nose_plan, 18 mm, both: true)
+  sketch slit_plan on xz { slit = rect(1.2 mm, 22 mm, center: [27.2 mm, 9 mm], corner: 0.5 mm) }
+  slit = cut(slit_plan)
+
+  // Lug that the next module's rim covers
+  sketch lug_plan on xz(-9 mm) { lug = polygon([[26 mm, 29.8 mm], [19 mm, 29.8 mm], [19 mm, 27.6 mm], [24.1 mm, 22.5 mm], [26 mm, 22.5 mm]]) }
+  lug = extrude(lug_plan, 17 mm)
+
+  // The rim slopes, low in front so that the screen stays clear, high behind to lean on
+  sketch rim_plan on yz(200 mm) { above = polygon([[back + 1 mm, zs + 24 mm], [back + 1 mm, zs + 60 mm], [front - 1 mm, zs + 60 mm], [front - 1 mm, zs + 10 mm]]) }
+  rim_cut = cut(rim_plan, depth: 190 mm)
+  rim_edge = fillet(edges(rim_cut), 1.4 mm)
+  // The device slides in here, leaning back 5 degrees
+  // why: rounded like the case itself, all round and along its foot
+  sketch pocket_plan on place(origin: [0, y0 + 60 mm * s, zs + 60 mm * c], z: [0, s, c], x: [1, 0, 0]) { pocket = rect(2 * hw, t, center: [cx, gap / 2 - t / 2], corner: 8.5 mm) }
+  pocket = cut(pocket_plan, depth: 60 mm)
+  pocket_foot = fillet(edges(pocket.floor), 7 mm)
+
+  // why: no separate clip. The cable's own plug pushes in from behind between four thin ribs that grip its edges, and
+  // stands on the ledge at its foot. For a slimmer plug set its size here, or fill the gap with tape
+  sketch plug_plan on place(origin: [0, y0 - (pb + plug_t / 2 + 0.15 mm) * c, zs + (pb + plug_t / 2 + 0.15 mm) * s], z: [0, -c, s], x: [1, 0, 0]) { bay = rect(plug_w + 2 * tape + 0.2 mm, plug_len + 1 mm, center: [cx, foot + (plug_len + 1 mm) / 2], corner: 1 mm) }
+  bay = cut(plug_plan, depth: 40 mm)
+  sketch tip_plan on place(origin: [0, y0 - (pb + 2 mm) * c, zs + (pb + 2 mm) * s], z: [0, -c, s], x: [1, 0, 0]) { tip_way = rect(9.6 mm, 12 mm, center: [cx, 4 mm], corner: 2 mm) }
+  tip_way = cut(tip_plan, depth: 40 mm)
+  sketch neck_plan on place(origin: [0, y0 - (pb + cable_d / 2 + 1.4 mm) * c, zs + (pb + cable_d / 2 + 1.4 mm) * s], z: [0, -c, s], x: [1, 0, 0]) { neck = rect(cable_d + 2.8 mm, 9 mm, center: [cx, foot - 4 mm]) }
+  neck = cut(neck_plan, depth: 40 mm)
+  let gw = plug_w / 2 + tape + 0.4 mm
+  let gt = plug_w / 2 - 0.15 mm
+  sketch grip_plan on place(origin: [0, y0 - (pb + plug_t / 2 + 0.15 mm) * c, zs + (pb + plug_t / 2 + 0.15 mm) * s], z: [0, -c, s], x: [1, 0, 0]) { grips = repeat(polygon([[cx + gw, foot + 5 mm - gw + gt], [cx + gt, foot + 5 mm], [cx + gw, foot + 5 mm + gw - gt]]) + polygon([[cx - gw, foot + 5 mm - gw + gt], [cx - gt, foot + 5 mm], [cx - gw, foot + 5 mm + gw - gt]]), at: [[0, 0], [0, 8 mm]]) }
+  grips = extrude(grip_plan, plug_t, down: true)
+
+  // The cable turns below the plug with a 12 mm radius, runs up inside the limb and over the tongue into the trunk
+  let zt = zs - 23 mm
+  // First a slope of 45 degrees above its way, so that nothing starts in the air while it prints
+  let yf = -(2.5 mm + 25 mm * s + cable_d / 2 + 0.6 mm)
+  let zi = zt - 12 mm + cable_d / 2 + 0.6 mm
+  sketch slope_plan on yz(cx - 1.5 mm) { slope = polygon([[yf, zi], [yf + 24 mm, zi + 24 mm], [yf + 24 mm, zi - 1.2 mm], [8.6 mm - 2 mm, zi - 1.2 mm], [8.6 mm - 2 mm, zi]]) }
+  slope = cut(slope_plan, depth: cx - 51.5 mm)
+  sketch under_plan on xz(-8.6 mm) { under = polygon([[49 mm, 23.40 mm], [58.38 mm, 10.82 mm], [60.38 mm, 7.2 mm], [49 mm, 7.2 mm]]) }
+  under = extrude(under_plan, 19.6 mm)
+  sketch turn_plan on xz(2.5 mm + 25 mm * s + cable_d / 2 + 0.6 mm) { turn_way = stroke([cx, zt + 3 mm], line([cx, zt]), arc([cx - 21.6172 mm, zt - 7.1770 mm], center: [cx - 12 mm, zt], way: cw), line([53.89 mm, 16.84 mm]), width: cable_d + 1.2 mm) }
+  turn_way = cut(turn_plan, depth: 2.5 mm + 25 mm * s + cable_d / 2 + 0.6 mm + 8.6 mm - 1.6 mm)
+  sketch groove_plan on xz(-(8.6 mm - 2.6 mm - cable_d)) { groove = stroke([cx - 12 mm, zt - 12 mm], arc([cx - 21.6172 mm, zt - 7.1770 mm], center: [cx - 12 mm, zt], way: cw), line([48.4 mm, 24.2 mm]), spline([[44 mm, 27 mm], [39 mm, 28 mm]], smooth: start), width: cable_d + 0.8 mm) }
+  groove = cut(groove_plan, depth: cable_d + 1.1 mm)
+  // Only the lower edge of the groove has a lip. It keeps the cable in
+  sketch mouth_plan on xz(-(8.6 mm - 1.6 mm)) { mouth = move(stroke([cx, zt + 3 mm], line([cx, zt]), arc([cx - 21.6172 mm, zt - 7.1770 mm], center: [cx - 12 mm, zt], way: cw), line([48.4 mm, 24.2 mm]), spline([[44 mm, 27 mm], [39 mm, 28 mm]], smooth: start), width: 0.9 * cable_d), by: [0, 0.75 mm]) }
+  mouth = cut(mouth_plan, depth: 9 mm)
+  let cw = cable_d / 2 + 0.4 mm
+  sketch top_plan on yz(41 mm) { top_way = polygon([[-cw, 25.6 mm], [cw, 25.6 mm], [cw, 31 mm], [-cw - 3.1 mm, 31 mm]]) }
+  top_way = cut(top_plan, depth: 24 mm)
+  sketch drop_plan on xy(31 mm) { drop_way = rect(6.5 mm, back + cw + 1 mm, center: [39 mm, (back + 1 mm - cw) / 2], corner: 1.6 mm) }
+  drop_way = cut(drop_plan, depth: 5.4 mm)
+
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // On the shelf, on the axis of the plug: x points up along it, z to the front
+  frame plug = place(origin: [cx, y0 - pb * c, zs + pb * s], z: [0, -c, s], x: [0, s, c])
+  frame print_bed = place(origin: [cx - 20 mm, 0, bed], z: [0, 0, -1])
+}

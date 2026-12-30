@@ -1,0 +1,75 @@
+partdown 3
+part "Blocky base" {
+  use ring = part("click_tester.part")
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  param size = 176 mm in 170..178 mm "Base width"
+  param height = 54 mm in 44..80 mm "Base height"
+  param wall = 3 mm in 2.4..5 mm "Wall"
+  let edge = size / 2
+
+  // Three square steps with the first joint on top
+  sketch step_1 on xy { slab = rect(size, size, corner: 6 mm) }
+  slab = extrude(step_1, height - 9 mm)
+  sketch step_2 on xy { slab_2 = rect(size - 34 mm, size - 34 mm, corner: 5 mm) }
+  slab_2 = extrude(step_2, height - 4 mm)
+  sketch step_3 on xy { slab_3 = rect(66 mm, 66 mm, corner: 4 mm) }
+  slab_3 = extrude(step_3, height)
+  crisp = chamfer(edges(slab.top, slab.sides) + edges(slab_2.top, slab_2.sides) + edges(slab_3.top, slab_3.sides), 1 mm)
+  lower_edge = chamfer(edges(slab.bottom, slab.sides), 1.5 mm)
+  sketch spigot_half on xz { half = path([11 mm, height - 2 mm], line([11 mm, height + 21 mm]), line([14.7 mm, height + 21 mm]), line([16.3 mm, height + 19.4 mm]), line([16.3 mm, height + 17 mm]), line([14.7 mm, height + 15.4 mm]), line([14.7 mm, height + 13.4 mm]), line([ring.root_r, height + 11.5 mm]), line([ring.root_r, height - 2 mm])) }
+  spigot = revolve(spigot_half, axis: y)
+  sketch relief_plan on xy(height) { relief = circle(r: 21.5 mm) - circle(r: ring.root_r) }
+  relief = cut(relief_plan, depth: 0.4 mm)
+  sketch bore_half on xz { half = path([0, -1 mm], line([11 mm, -1 mm]), line([11 mm, height - 9 mm]), line([10 mm, height - 7.4 mm]), line([10 mm, height + 30 mm]), line([0, height + 30 mm])) }
+  bore = cut(bore_half, axis: y)
+
+  // Twelve lugs near the tip lock over the teeth in the next socket, and set the direction in steps of 30 degrees.
+  // Their undersides slope at 45 degrees, so they print cleanly
+  sketch lug_gaps on xy(height + 21 mm) { gaps = circle(r: 16.5 mm) - circle(r: 14.7 mm) - spin(polygon([[13 mm, -1.366 mm], [17 mm, -1.787 mm], [17 mm, 1.787 mm], [13 mm, 1.366 mm]]), count: 12, step: 30 deg) }
+  lugs = cut(lug_gaps, depth: 5.6 mm)
+
+  // Twelve notches that the two noses of the lock drop into
+  sketch notch_plan_12 on xy(height + 9.8 mm) { notches = spin(polygon([[ring.nose_r - 0.1 mm, -2.4 mm], [18 mm, -2.8 mm], [18 mm, 2.8 mm], [ring.nose_r - 0.1 mm, 2.4 mm]]), count: 12, step: 30 deg) }
+  notches = cut(notch_plan_12, depth: 9.8 mm)
+
+  // why: one closed piece, no lid and no screws. Thin ribs carry the roof while it prints, and tie the walls to the trunk
+  sketch room_plan on xy(16 mm) { room = rect(size - 2 * wall, size - 2 * wall, corner: 3 mm) - circle(r: 21 mm) - rect(24 mm, edge, center: [0, edge / 2]) - (rect(200 mm, 1.8 mm) + rect(1.8 mm, 200 mm) + repeat(rect(200 mm, 1.8 mm), at: [[0, 39 mm], [0, -39 mm]]) + repeat(rect(1.8 mm, 200 mm), at: [[39 mm, 0], [-39 mm, 0]])) }
+  room = cut(room_plan, depth: 16 mm - wall)
+  // Above the cable trench the chambers go all the way round, and rise in steps under the roof
+  sketch room_1_plan on xy(height - 13 mm) { room_1 = rect(size - 2 * wall, size - 2 * wall, corner: 3 mm) - circle(r: 21 mm) - (rect(200 mm, 1.8 mm) + rect(1.8 mm, 200 mm) + repeat(rect(200 mm, 1.8 mm), at: [[0, 39 mm], [0, -39 mm]]) + repeat(rect(1.8 mm, 200 mm), at: [[39 mm, 0], [-39 mm, 0]])) }
+  room_1 = cut(room_1_plan, depth: height - 13 mm - 15.5 mm)
+  sketch room_2_plan on xy(height - 8 mm) { room_2 = rect(size - 42 mm, size - 42 mm, corner: 3 mm) - circle(r: 21 mm) - (rect(200 mm, 1.8 mm) + rect(1.8 mm, 200 mm) + repeat(rect(200 mm, 1.8 mm), at: [[0, 39 mm], [0, -39 mm]]) + repeat(rect(1.8 mm, 200 mm), at: [[39 mm, 0], [-39 mm, 0]])) }
+  room_2 = cut(room_2_plan, depth: height - 8 mm - 15.5 mm)
+
+  // Openings low in the ribs, so the shot runs into every chamber while the base is upside down
+  sketch gate_plan on xy(wall + 14 mm) { gates = rect(2 * edge - 22 mm, 2 * edge - 22 mm) - rect(2 * edge - 44 mm, 2 * edge - 44 mm) + rect(68 mm, 68 mm) - rect(52 mm, 52 mm) + repeat(rect(20 mm, 9 mm), at: [[39 mm, -28 mm], [-39 mm, -28 mm], [39 mm, 28 mm], [-39 mm, 28 mm]]) - rect(24 mm, edge, center: [0, edge / 2]) }
+  gates = cut(gate_plan, depth: 14 mm)
+
+  // Cables come down the middle and leave by a trench to the back, open below
+  sketch well_half on xz { half = path([0, -1 mm], line([17 mm, -1 mm]), line([17 mm, 11 mm]), line([11 mm, 17 mm]), line([0, 17 mm])) }
+  well = cut(well_half, axis: y)
+  sketch trench_plan on xz { trench = rect(18 mm, 22 mm, corner: 2 mm) }
+  trench = cut(trench_plan, depth: edge + 1 mm)
+
+  // Three tabs hold the cables up and make them weave, so a tug at the back stops here
+  sketch tab_plan on xy {
+    tab_a = rect(12 mm, 5 mm, center: [-4 mm, 34 mm])
+    tab_b = rect(12 mm, 5 mm, center: [4 mm, 52 mm])
+    tab_c = rect(12 mm, 5 mm, center: [-4 mm, 70 mm])
+  }
+  tabs = extrude(tab_plan, 2.4 mm)
+
+  // Recesses for the rubber feet, and the filling hole that one of them closes
+  feet = hole(slab.bottom, at: grid(center: [0, 0], count: [2, 2], step: [size - 24 mm, size - 24 mm]), d: 18.6 mm, depth: 1 mm)
+  sketch fill_plan on xy(wall + 1 mm) { filler = circle(d: 12 mm, center: [edge - 12 mm, edge - 12 mm]) }
+  filler = cut(fill_plan, depth: wall + 2 mm)
+
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, height], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot_seats = axis(feet, at: feet.floor)
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

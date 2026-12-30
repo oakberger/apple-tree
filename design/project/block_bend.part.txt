@@ -1,0 +1,83 @@
+partdown 3
+part "Blocky bend module" {
+  use ring = part("click_tester.part")
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 5, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  param lean = 20 deg in 8..24 deg "Lean"
+  let s = sin(lean)
+  let c = cos(lean)
+  let p = ring.play
+
+  // A square trunk that leans
+  sketch square on xy { outline = rect(46 mm, 46 mm, corner: 2 mm) }
+  body = sweep(square, along: [[0, 0, 0], [0, 0, 38 mm], [30 mm * s, 0, 38 mm + 30 mm * c]], bend: 60 mm)
+  crisp = chamfer(edges(body.start + body.end, body.sides), 0.5 mm)
+  sketch relief_plan on place(origin: [(30 mm + 0 mm) * s, 0, 38 mm + (30 mm + 0 mm) * c], z: [s, 0, c], x: [c, 0, -s]) { relief = circle(r: 21.5 mm) }
+  relief = cut(relief_plan, depth: 0.4 mm)
+
+  // The usual spigot, square to the leaning end
+  sketch spigot_half on place(origin: [30 mm * s, 0, 38 mm + 30 mm * c], z: [0, -1, 0], x: [c, 0, -s]) { half = path([0, -2 mm], line([0, 21 mm]), line([14.7 mm, 0 mm + 21 mm]), line([16.3 mm, 0 mm + 19.4 mm]), line([16.3 mm, 0 mm + 17 mm]), line([14.7 mm, 0 mm + 15.4 mm]), line([14.7 mm, 0 mm + 13.4 mm]), line([ring.root_r, 0 mm + 11.5 mm]), line([ring.root_r, -2 mm])) }
+  spigot = revolve(spigot_half, axis: y)
+
+  // Twelve lugs near the tip lock over the teeth in the next socket, and set the direction in steps of 30 degrees.
+  // Their undersides slope at 45 degrees, so they print cleanly
+  sketch lug_gaps on place(origin: [(30 mm + 21 mm) * s, 0, 38 mm + (30 mm + 21 mm) * c], z: [s, 0, c], x: [c, 0, -s]) { gaps = circle(r: 16.5 mm) - circle(r: 14.7 mm) - spin(polygon([[13 mm, -1.366 mm], [17 mm, -1.787 mm], [17 mm, 1.787 mm], [13 mm, 1.366 mm]]), count: 12, step: 30 deg) }
+  lugs = cut(lug_gaps, depth: 5.6 mm)
+
+  // Twelve notches that the two noses of the lock drop into
+  sketch notch_plan_12 on place(origin: [(30 mm + 9.8 mm) * s, 0, 38 mm + (30 mm + 9.8 mm) * c], z: [s, 0, c], x: [c, 0, -s]) { notches = spin(polygon([[ring.nose_r - 0.1 mm, -2.4 mm], [18 mm, -2.8 mm], [18 mm, 2.8 mm], [ring.nose_r - 0.1 mm, 2.4 mm]]), count: 12, step: 30 deg) }
+  notches = cut(notch_plan_12, depth: 9.8 mm)
+
+  // Socket below, and a cable bore that follows the lean
+  sketch bore_half on xz { half = path([0, 26 mm], line([0, -1 mm]), line([21.6 mm, -1 mm]), line([21.6 mm, 0]), line([21.4 mm, 0.2 mm]), line([21.4 mm, 5.4 mm]), line([ring.root_r + p, 10.2 mm - p]), line([ring.root_r + p, 11.9 mm]), line([14.7 mm + p, 13.8 mm]), line([14.7 mm + p, 21 mm]), line([11 mm, 24.8 mm]), line([11 mm, 26 mm])) }
+  bore = cut(bore_half, axis: y)
+  cable_bore = cut(along: [[0, 0, 24 mm], [0, 0, 38 mm], [60 mm * s, 0, 38 mm + 60 mm * c]], d: 22 mm, bend: 60 mm)
+
+  // Lead-in slots between the twelve teeth
+  sketch entry_half on place(origin: [0, 0, 0], z: [sin(-5.6 deg), -cos(-5.6 deg), 0], x: [cos(-5.6 deg), sin(-5.6 deg), 0]) { entry_half = polygon([[13 mm, 9 mm], [16.3 mm + p, 9 mm], [16.3 mm + p, 19.9 mm], [13 mm, 23.2 mm + p]]) }
+  one_entry = cut(entry_half, axis: y, angle: 13.8 deg)
+  entries = spin(one_entry, count: 12, about: z)
+  // Room above the teeth, where the lugs turn 12 degrees to a stop
+  sketch room_half on place(origin: [0, 0, 0], z: [sin(6.2 deg), -cos(6.2 deg), 0], x: [cos(6.2 deg), sin(6.2 deg), 0]) { room_half = polygon([[13 mm, 13.65 mm - p], [16.3 mm + p, 16.95 mm], [16.3 mm + p, 19.9 mm], [13 mm, 23.2 mm + p]]) }
+  one_room = cut(room_half, axis: y, angle: 25.6 deg)
+  lug_rooms = spin(one_room, count: 12, about: z)
+
+  // why: the lugs carry the weight, this ring only stops them turning back. Squeezing its two buttons draws the
+  // two noses out of their notches. Printed in place: 0.4 mm gaps all round, held by four sloped lips and four thin ties
+  // that snap at the first squeeze
+  sketch pocket_plan on xy(10.5 mm) { pocket = rect(45 mm, 5.7 mm) - circle(r: 15.2 mm) - (circle(r: 40 mm) - circle(r: 21.8 mm)) }
+  nose_pockets = cut(pocket_plan, depth: 10.5 mm)
+  sketch window_plan on xy(5.4 mm) { window = rect(9.8 mm, 60 mm) + (rect(16 mm, 60 mm) & circle(r: 22.2 mm)) - circle(r: 19 mm) }
+  windows = cut(window_plan, depth: 5.4 mm)
+
+  sketch ring_plan on xy { ring_band = ellipse(w: 37.8 mm + ring.spring_t, h: 40.2 mm + ring.spring_t) - ellipse(w: 37.8 mm - ring.spring_t, h: 40.2 mm - ring.spring_t) + ((circle(r: 19.2 mm) - circle(r: 17.8 mm)) & (turn(rect(44 mm, 8 mm), 45 deg) + turn(rect(44 mm, 8 mm), 135 deg))) }
+  spring_ring = extrude(ring_plan, 5 mm)
+  sketch nose_side on xz { nose = polygon([[19.5 mm, 0], [18.4 mm, 0], [ring.nose_r, 2.9 mm], [ring.nose_r, 8.2 mm], [ring.nose_r + 1 mm, 9.2 mm], [17.4 mm, 9.2 mm], [18.2 mm, 10 mm], [19.6 mm, 10 mm]]) }
+  nose_right = extrude(nose_side, 4.9 mm, both: true)
+  nose_left = mirror(nose_right, across: yz)
+  sketch taper_plan on xy(10.2 mm) { taper = spin(polygon([[15 mm, 2.2 mm], [17 mm, 2.46 mm], [17 mm, 2.7 mm], [15 mm, 2.7 mm]]) + polygon([[15 mm, -2.2 mm], [17 mm, -2.46 mm], [17 mm, -2.7 mm], [15 mm, -2.7 mm]]), count: 2, step: 180 deg) }
+  nose_taper = cut(taper_plan, depth: 10.2 mm)
+  sketch button_plan on xy { button = rect(9 mm, 48.4 mm) + polygon([[-8.2 mm, 18.6 mm], [8.2 mm, 18.6 mm], [4.5 mm, 21.6 mm], [-4.5 mm, 21.6 mm]]) + polygon([[-8.2 mm, -18.6 mm], [8.2 mm, -18.6 mm], [4.5 mm, -21.6 mm], [-4.5 mm, -21.6 mm]]) - circle(r: 19.4 mm) }
+  buttons = extrude(button_plan, 5 mm)
+
+  sketch ring_slope on place(origin: [0, 0, 0], z: [sin(52 deg), -cos(52 deg), 0], x: [cos(52 deg), sin(52 deg), 0]) { ring_slope = polygon([[19.5 mm, 0], [20.9 mm, 0], [20.9 mm, 2.17 mm], [19.5 mm, 0.77 mm]]) }
+  one_slope = cut(ring_slope, axis: y, angle: 14 deg)
+  sketch lip_half on place(origin: [0, 0, 0], z: [sin(50 deg), -cos(50 deg), 0], x: [cos(50 deg), sin(50 deg), 0]) { lip = polygon([[22 mm, 0], [19.9 mm, 0], [19.9 mm, 0.6 mm], [21.4 mm, 2.1 mm], [22 mm, 2.1 mm]]) }
+  one_lip = revolve(lip_half, axis: y, angle: 10 deg)
+  sketch other_slope on place(origin: [0, 0, 0], z: [sin(142 deg), -cos(142 deg), 0], x: [cos(142 deg), sin(142 deg), 0]) { ring_slope = polygon([[19.5 mm, 0], [20.9 mm, 0], [20.9 mm, 2.17 mm], [19.5 mm, 0.77 mm]]) }
+  two_slope = cut(other_slope, axis: y, angle: 14 deg)
+  sketch other_lip on place(origin: [0, 0, 0], z: [sin(140 deg), -cos(140 deg), 0], x: [cos(140 deg), sin(140 deg), 0]) { lip = polygon([[22 mm, 0], [19.9 mm, 0], [19.9 mm, 0.6 mm], [21.4 mm, 2.1 mm], [22 mm, 2.1 mm]]) }
+  two_lip = revolve(other_lip, axis: y, angle: 10 deg)
+  slopes_a = spin(one_slope, count: 2, about: z)
+  slopes_b = spin(two_slope, count: 2, about: z)
+  lips = spin(one_lip + two_lip, count: 2, about: z)
+  sketch tie_plan on xy { ties = (turn(rect(44 mm, 0.6 mm), 45 deg) + turn(rect(44 mm, 0.6 mm), 135 deg)) & (circle(r: 20.1 mm) - circle(r: 19.2 mm)) }
+  ties = extrude(tie_plan, 0.3 mm)
+
+  frame foot_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [30 mm * s, 0, 38 mm + 30 mm * c], z: [s, 0, c], x: [c, 0, -s])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

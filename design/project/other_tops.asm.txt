@@ -1,0 +1,19 @@
+partdown 3
+assembly "Other tops" {
+  use pen_cup = part("top_pen_cup.part")
+  use hooks = part("top_hooks.part")
+  use stand = part("top_stand.part")
+  use fir = part("top_fir.part")
+  use step_fir = part("top_step_fir.part")
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame spot_pen_cup = place(origin: [0 mm, 55 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand_pen_cup = fixed(spot_pen_cup, pen_cup.foot, same_way: true)
+  frame spot_hooks = place(origin: [115 mm, 55 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand_hooks = fixed(spot_hooks, hooks.foot, same_way: true)
+  frame spot_stand = place(origin: [230 mm, 55 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand_stand = fixed(spot_stand, stand.foot, same_way: true)
+  frame spot_fir = place(origin: [57 mm, -55 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand_fir = fixed(spot_fir, fir.foot, same_way: true)
+  frame spot_step_fir = place(origin: [172 mm, -55 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand_step_fir = fixed(spot_step_fir, step_fir.foot, same_way: true)
+}

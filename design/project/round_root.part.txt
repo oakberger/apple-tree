@@ -1,0 +1,29 @@
+partdown 3
+part "Round root" {
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  param reach = 150 mm in 130..190 mm "How far the tip stands from the trunk"
+  sketch plan on xy {
+    arm = path([44 mm, -11 mm], line([51 mm, -11 mm]), spline([[72 mm, -7 mm], [98 mm, -9 mm], [124 mm, -5 mm], [reach - 6 mm, 5 mm]], smooth: start), arc([reach - 11 mm, 17 mm], center: [reach - 8.5 mm, 11 mm], way: ccw), spline([[120 mm, 11 mm], [96 mm, 8 mm], [72 mm, 9.6 mm], [51 mm, 11 mm]], smooth: end), line([44 mm, 11 mm]))
+  }
+  arm = extrude(plan, 24 mm)
+  // It runs down to the tip like a root
+  sketch crest_side on xz(40 mm) { above = path([40 mm, 21.5 mm], line([50 mm, 21.5 mm]), spline([[64 mm, 19 mm], [84 mm, 13.4 mm], [112 mm, 9.6 mm], [reach + 2 mm, 7 mm]], smooth: start), line([reach + 2 mm, 40 mm]), line([40 mm, 40 mm])) }
+  crest = cut(crest_side, depth: 80 mm)
+  soft = fillet(edges(crest, arm.sides), 3 mm)
+  sketch end_plan on xy(12 mm) { behind = circle(r: 50.3 mm) }
+  behind = cut(end_plan, depth: 30 mm, both: true)
+  // Tongue that slides up into the hub
+  sketch tongue_plan on xy { tongue = polygon([[52 mm, -5.5 mm], [46 mm, -5.5 mm], [42 mm, -9.5 mm], [37 mm, -9.5 mm], [37 mm, 9.5 mm], [42 mm, 9.5 mm], [46 mm, 5.5 mm], [52 mm, 5.5 mm]]) }
+  tongue = extrude(tongue_plan, 21.5 mm)
+  // A click nose on a springy strip, so that the roots stay on when the tree is lifted
+  sketch nose_plan on xz { nose = polygon([[37.5 mm, 7.8 mm], [37 mm, 7.8 mm], [36.4 mm, 8.6 mm], [36.4 mm, 10 mm], [37 mm, 10.7 mm], [37.5 mm, 10.7 mm]]) }
+  nose = extrude(nose_plan, 17 mm, both: true)
+  sketch slit_plan on xz { slit = rect(1.2 mm, 15 mm, center: [39.2 mm, 9.5 mm], corner: 0.5 mm) }
+  slit = cut(slit_plan)
+  frame hub = place(origin: [0, 0, 1 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [95 mm, 0, 0], z: [0, 0, -1])
+}

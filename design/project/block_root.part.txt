@@ -1,0 +1,27 @@
+partdown 3
+part "Blocky root" {
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  param reach = 160 mm in 130..200 mm "How far the tip stands from the trunk"
+  sketch plan on xy { arm = polygon([[44 mm, -11 mm], [92 mm, -11 mm], [reach - 8 mm, -8 mm], [reach, 0], [reach - 8 mm, 8 mm], [92 mm, 11 mm], [44 mm, 11 mm]]) }
+  arm = extrude(plan, 24 mm)
+  // It steps down to the tip at 45 degrees
+  sketch crest_side on xz(40 mm) { above = polygon([[40 mm, 21.5 mm], [66 mm, 21.5 mm], [73 mm, 14.5 mm], [106 mm, 14.5 mm], [112.5 mm, 8 mm], [reach + 2 mm, 8 mm], [reach + 2 mm, 40 mm], [40 mm, 40 mm]]) }
+  crest = cut(crest_side, depth: 80 mm)
+  soft = chamfer(edges(crest, arm.sides), 1.2 mm)
+  sketch end_plan on xy(12 mm) { behind = rect(30 mm, 60 mm, center: [35.3 mm, 0]) }
+  behind = cut(end_plan, depth: 30 mm, both: true)
+  // Tongue that slides up into the hub
+  sketch tongue_plan on xy { tongue = polygon([[52 mm, -5.5 mm], [46 mm, -5.5 mm], [42 mm, -9.5 mm], [37 mm, -9.5 mm], [37 mm, 9.5 mm], [42 mm, 9.5 mm], [46 mm, 5.5 mm], [52 mm, 5.5 mm]]) }
+  tongue = extrude(tongue_plan, 21.5 mm)
+  // A click nose on a springy strip, so that the roots stay on when the tree is lifted
+  sketch nose_plan on xz { nose = polygon([[37.5 mm, 7.8 mm], [37 mm, 7.8 mm], [36.4 mm, 8.6 mm], [36.4 mm, 10 mm], [37 mm, 10.7 mm], [37.5 mm, 10.7 mm]]) }
+  nose = extrude(nose_plan, 17 mm, both: true)
+  sketch slit_plan on xz { slit = rect(1.2 mm, 15 mm, center: [39.2 mm, 9.5 mm], corner: 0.5 mm) }
+  slit = cut(slit_plan)
+  frame hub = place(origin: [0, 0, 1 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [95 mm, 0, 0], z: [0, 0, -1])
+}

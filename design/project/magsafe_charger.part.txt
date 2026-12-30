@@ -1,0 +1,15 @@
+partdown 3
+part "MagSafe charger" {
+  use branch = part("round_magsafe.part")
+  mass 46 g
+  color "#c9ccd0"
+  bought
+  designation "Apple MagSafe Charger, USB-C, 2 m"
+  sketch plan on xy { disc = circle(d: branch.puck_d) }
+  disc = extrude(plan, branch.puck_t)
+  soft = fillet(edges(disc.sides, disc.bottom + disc.top), 0.8 mm)
+  sketch face_plan on disc.top { white = circle(d: branch.puck_d - 4 mm) }
+  face_ring = cut(face_plan, depth: 0.05 mm)
+  color face_ring.floor "#ffffff"
+  frame back = place(origin: [0, 0, -0.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

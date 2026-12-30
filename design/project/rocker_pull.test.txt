@@ -1,0 +1,42 @@
+{
+ "title": "Rocker, 40 N pull on the plug",
+ "format": "5.160",
+ "target": 2,
+ "body": "plugs.rocker",
+ "inputs": [
+  "abs(round_twin.slide - 0.2 mm) <= 0.2 mm"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d1h9ytt62166136261;axis=z;parts=25jqv,1,0 2l21w,3,0 2mnn6,4,0 30c69,1,0 3nvwe,3,0 4i348,3,0 673u6,1,0 6x10l,1,0 72t4c,1,0 7umof,5,0 8q8dn,4,1 8tbus,1,0 9pzcz,1,1 9ulm2,1,0 a8zgb,29,0 agyu7,4,0 ajsjd,2,0 b08ar,1,0 bhhig,1,0 bxgwe,1,0 c9s1v,10,0 cayjk,1,0 ceg2w,3,0 d7ztj,1,0 dh2od,3,0 ear9z,6,0 f4kcr,1,0 ffyna,1,0 fo0fe,1,0 g70yk,1,0 gfxva,1,0 grtxt,1,0 h0w65,2,0 hqt61,1,0 ih1xw,1,0 is7q4,1,0 jj2z7,1,0 k14yp,1,0 keoad,1,0 kj7hw,1,0 kjiwg,1,0 kkf0m,1,0 mtgpu,1,0 ozt7m,1,0 pd4r1,1,0 ptjks,1,0 q9ee8,1,0 qam1m,1,0 qddsm,1,0 qgzh0,4,0 rakds,1,0 rn7sb,1,0 s5c39,6,0 sxkwx,1,0 ug643,1,0 vim8i,4,0 vnjy3,3,0 x8b2l,1,0 xal8n,1,0 xz6dz,1,0 yqkja,3,0 yugg2,1,0 zfgo9,2,0;8q8dn:contact=-11.6,11.6,-6.175,6.175 -3.25,5.75,-3.25,3.25 -12.6,2.7,-12.6,2.7;9pzcz:contact=-11.6,11.6,-11.6,11.6 -3.25,5.75,-3.25,5.75 -12.6,2.7,-12.6,2.7;9pzcz:material=PETG;abs(round_twin.slide - 0.2 mm) <%3D 0.2 mm @ round_twin.slide:mm1:0.2 @ abs(round_twin.slide-0.2) <%3D 0.2=true;9pzcz:layout=9160,0,-12.2,4,4.2,23.2,9,15.3;8q8dn:layout=1510,175.5,-218.6,-82.2,13.6,23.2,9,15.3;#=1a6hz40",
+  "touches": "0=1;0:9pzcz=1;1=1;1:9pzcz=1;1:8q8dn=1",
+  "strength": "formed=",
+  "answer": "source=d1h9ytt62166136261;axis=z;solid=1649751029;strength=1813714662;up=[0,-0.242,0.97];asked=1067838239;seconds=6"
+ },
+ "partBox": [
+  [-11.6,-3.25,-12.6],
+  [11.6,5.75,2.7]
+ ],
+ "partUp": [0,-0.242,0.97],
+ "down": [0,0,-1],
+ "loadDuration": "60 s",
+ "clamps": [
+  {
+   "name": "Ears",
+   "faces": [
+    "ears flat [0,0.53,0.85] from [-11.6,-0.87,0.39] to [-6.42,2.77,2.66] 0t7z-m3x4-56-reci-@077v",
+    "ears flat [0,0.53,0.85] from [6.42,-0.87,0.39] to [11.6,2.77,2.66] 0t7z-s0yb-56-uac3-@077v"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Tape",
+   "faces": [
+    "seat flat [0,-1,0] from [-6.42,3.35,-8.8] to [6.42,3.35,0.67] 0t7z-lpm3-99-@hgyk"
+   ],
+   "force": [0,0,"40 N"],
+   "supports": false
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+partdown 3
+assembly "Short blocky tree with plugs" {
+  use base = part("block_base.part")
+  use ballast = part("block_ballast.part")
+  use feet = part("rubber_foot.part", copies: 4)
+  use twin = part("block_twin.part", height: 120 mm)
+  // why: a little narrower, so that the largest iPhones pass beside it
+  use cap = part("block_cap.part", width: 80 mm)
+  use phone = part("block_iphone_any.part")
+  // The plug rides in a rocker that follows the phone
+  use rocker = part("plug_rocker.part")
+  use airpods = part("block_airpods_pro_3.part", mirror: yz)
+  use phone_plug = part("usb_c_plug.part")
+  use airpods_plug = part("usb_c_plug.part")
+
+  // One-piece base, filled with shot, on rubber feet
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame desk = place(origin: [0, 0, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand = fixed(desk, base.floor, same_way: true)
+  joint fill = fixed(base.floor, ballast.floor, same_way: true)
+  joint stick_on = fixed(base.foot_seats, feet.glue)
+
+  joint click_1 = fixed(base.seat, twin.foot, same_way: true)
+  joint click_2 = fixed(twin.seat, cap.foot, same_way: true)
+  joint hang_phone = fixed(twin.branch, phone.root, same_way: true)
+  joint hang_airpods = fixed(twin.branch_b, airpods.root, same_way: true)
+  // The two springs of the rocker are drawn unpressed
+  fit rub = pressed(rocker, phone, by: 0.6 mm)
+  joint hold_rocker = fixed(phone.ears, rocker.pin, same_way: true)
+  joint plug_phone = fixed(rocker.plug, phone_plug.seat, same_way: true)
+  fit grip_phone = pressed(rocker, phone_plug, by: 0.15 mm)
+  joint plug_airpods = fixed(airpods.plug, airpods_plug.seat, same_way: true)
+  fit grip_airpods = pressed(airpods, airpods_plug, by: 0.15 mm)
+
+  // The springs are drawn unbent, so each nose sinks a little into the crest it presses on
+  fit press_0 = pressed(twin, base, by: 0.7 mm)
+  fit press_1 = pressed(cap, twin, by: 0.7 mm)
+}

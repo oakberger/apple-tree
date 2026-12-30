@@ -1,0 +1,74 @@
+partdown 3
+part "Round MagSafe branch" {
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 5, infill: 95)
+  or made by print(process: "SLS"), material "PA12"
+
+  param puck_d = 55.9 mm in 54..58 mm "MagSafe charger diameter"
+  param puck_t = 4.5 mm in 4..6 mm "MagSafe charger thickness"
+  param puck_gap = 0.25 mm in 0.1..0.5 mm "Gap round the charger"
+  param squeeze = 0.15 mm in 0..0.3 mm "How far each grip rib presses on the charger"
+  let holder_d = puck_d + 2 * puck_gap + 6 mm
+  let seat_depth = puck_t - 0.6 mm
+  param cable_d = 3.4 mm in 2.5..4.5 mm "Charger cable"
+  let back = 9 mm
+  let front = -4 mm
+  let center = [90 mm, 24 mm]
+  let hr = holder_d / 2
+  let tip_a = [center[0] + hr * cos(160 deg), center[1] + hr * sin(160 deg)]
+  let tip_b = [center[0] + hr * cos(215 deg), center[1] + hr * sin(215 deg)]
+
+  // Flat curved limb with the charger holder at its tip, printed lying on its back
+  sketch limb_plan on xz(-back) {
+    outline = path([24 mm, 29.8 mm], line([35.4 mm, 29.8 mm]), spline([[48 mm, 28.4 mm], [56 mm, 29.6 mm], tip_a], smooth: both), arc(tip_b, center: center, way: cw), spline([[56 mm, 9.6 mm], [46 mm, 6.4 mm], [35.4 mm, 3.4 mm]], smooth: both), line([24 mm, 3.4 mm]))
+  }
+  limb = extrude(limb_plan, back - front)
+  soft_front = fillet(edges(limb.end, limb.sides), 3 mm)
+  bed_edge = chamfer(edges(limb.start, limb.sides), 0.8 mm)
+  // The limb stops just clear of the trunk
+  sketch root_plan on xz { root_end = rect(20 mm, 60 mm, center: [25.4 mm, 16 mm]) }
+  root_end = cut(root_plan)
+
+  // Tongue that drops into any module, with a spring that clicks into its notch
+  sketch tongue_plan on xy(-0.6 mm) { tongue = polygon([[38 mm, front + 3 mm], [35.4 mm, front + 3 mm], [35.4 mm, -5.5 mm], [34 mm, -5.5 mm], [30.5 mm, -9 mm], [24.5 mm, -9 mm], [24.5 mm, 9 mm], [30.5 mm, 9 mm], [34 mm, 5.5 mm], [38 mm, 5.5 mm]]) }
+  tongue = extrude(tongue_plan, 30.4 mm)
+  sketch nose_plan on xz { nose = polygon([[25 mm, 4.7 mm], [24.5 mm, 4.7 mm], [23.6 mm, 5.9 mm], [23.6 mm, 7.1 mm], [24.5 mm, 8 mm], [25 mm, 8 mm]]) }
+  nose = extrude(nose_plan, 18 mm, both: true)
+  sketch slit_plan on xz { slit = rect(1.2 mm, 22 mm, center: [27.2 mm, 9 mm], corner: 0.5 mm) }
+  slit = cut(slit_plan)
+
+  // Lug that the next module's rim covers
+  sketch lug_plan on xz(-9 mm) { lug = polygon([[26 mm, 29.8 mm], [19 mm, 29.8 mm], [19 mm, 27.6 mm], [24.1 mm, 22.5 mm], [26 mm, 22.5 mm]]) }
+  lug = extrude(lug_plan, 17 mm)
+
+  // Cable leaves over the top of the tongue into the trunk
+  let cw = cable_d / 2 + 0.6 mm
+  sketch top_plan on yz(41 mm) { top_way = polygon([[-cw, 25.6 mm], [cw, 25.6 mm], [cw, 31 mm], [-cw - 3.1 mm, 31 mm]]) }
+  top_way = cut(top_plan, depth: 24 mm)
+  sketch drop_plan on xy(31 mm) { drop = rect(6.5 mm, back + cable_d / 2 + 4.6 mm, center: [39 mm, (back + 4 mm - cable_d / 2 - 0.6 mm) / 2], corner: 1.6 mm) }
+  drop = cut(drop_plan, depth: 5.4 mm)
+
+  // Charger seat: it sits a little proud
+  sketch seat_plan on xz(-front) { seat = circle(d: puck_d + 2 * puck_gap, center: center) }
+  seat = cut(seat_plan, depth: seat_depth)
+  // why: four thin ribs are crushed as the charger is pushed in, and grip it, so it needs no tape or glue
+  let rb = puck_d / 2 + puck_gap + 0.4 mm
+  let rt = puck_d / 2 - squeeze
+  sketch rib_plan on xz(-front - 0.8 mm) { ribs = move(spin(turn(polygon([[rb, -rb + rt], [rt, 0], [rb, rb - rt]]), 45 deg), count: 4, step: 90 deg) , by: center) }
+  grip_ribs = extrude(rib_plan, seat_depth - 0.7 mm, down: true)
+
+  // The plug goes through the big hole, then the cable slides out along the slot
+  sketch plug_plan on xz(-front) { way = circle(d: 34 mm, center: center) + slot(from: center, to: [50.5 mm, 20 mm], width: 6 mm) }
+  plug_way = cut(plug_plan)
+
+  // Cable groove along the back, with a narrower mouth that holds the cable in
+  sketch groove_plan on xz(-4.8 mm) { groove = stroke([52 mm, 20.2 mm], spline([[45 mm, 21.4 mm], [40.4 mm, 24.4 mm], [39 mm, 29 mm]]), width: cable_d + 1.2 mm) }
+  groove = cut(groove_plan, depth: 3 mm)
+  sketch mouth_plan on xz(-7.7 mm) { mouth = stroke([52 mm, 20.2 mm], spline([[45 mm, 21.4 mm], [40.4 mm, 24.4 mm], [39 mm, 29 mm]]), width: 0.88 * cable_d) }
+  mouth = cut(mouth_plan, depth: 2 mm)
+
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame charger = place(origin: [center[0], front + seat_depth, center[1]], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [center[0] + hr - 2 mm, back, center[1]], z: [0, 1, 0])
+}

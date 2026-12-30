@@ -1,0 +1,67 @@
+partdown 3
+part "Round base" {
+  use ring = part("click_tester.part")
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  param size = 176 mm in 170..178 mm "Base diameter"
+  param height = 70 mm in 44..80 mm "Base height"
+  param wall = 3 mm in 2.4..5 mm "Wall"
+  let edge = size / 2
+
+  // Smooth dome with the first joint on top
+  sketch skin on xz {
+    half = path([11 mm, 0], line([11 mm, height - 9 mm]), line([10 mm, height - 7.4 mm]), line([10 mm, height + 21 mm]), line([14.7 mm, height + 21 mm]), line([16.3 mm, height + 19.4 mm]), line([16.3 mm, height + 17 mm]), line([14.7 mm, height + 15.4 mm]), line([14.7 mm, height + 13.4 mm]), line([ring.root_r, height + 11.5 mm]), line([ring.root_r, height - 0.4 mm]), line([21.2 mm, height - 0.4 mm]), line([21.6 mm, height]), line([25 mm, height]), spline([[40 mm, height - 0.8 mm], [56 mm, height - 2.6 mm], [70 mm, height - 6 mm], [edge - 7 mm, height - 12 mm], [edge - 1.8 mm, height - 20 mm], [edge, height - 30 mm]], smooth: both), line([edge, 1.5 mm]), line([edge - 1.5 mm, 0]))
+  }
+  body = revolve(skin, axis: y)
+
+  // Twelve lugs near the tip lock over the teeth in the next socket, and set the direction in steps of 30 degrees.
+  // Their undersides slope at 45 degrees, so they print cleanly
+  sketch lug_gaps on xy(height + 21 mm) { gaps = circle(r: 16.5 mm) - circle(r: 14.7 mm) - spin(polygon([[13 mm, -1.366 mm], [17 mm, -1.787 mm], [17 mm, 1.787 mm], [13 mm, 1.366 mm]]), count: 12, step: 30 deg) }
+  lugs = cut(lug_gaps, depth: 5.6 mm)
+
+  // Twelve notches that the two noses of the lock drop into
+  sketch notch_plan_12 on xy(height + 9.8 mm) { notches = spin(polygon([[ring.nose_r - 0.1 mm, -2.4 mm], [18 mm, -2.8 mm], [18 mm, 2.8 mm], [ring.nose_r - 0.1 mm, 2.4 mm]]), count: 12, step: 30 deg) }
+  notches = cut(notch_plan_12, depth: 9.8 mm)
+
+  // why: one closed piece, no lid and no screws. Thin ribs carry the roof while it prints, and tie the walls to the trunk
+  sketch room_plan on xy(16 mm) { room = circle(r: edge - wall) - circle(r: 21 mm) - rect(24 mm, edge, center: [0, edge / 2]) - (spin(rect(200 mm, 1.8 mm), count: 6, step: 30 deg)) }
+  room = cut(room_plan, depth: 16 mm - wall)
+  // Above the cable trench the chambers go all the way round, and rise in steps under the roof
+  sketch room_1_plan on xy(height - 24 mm) { room_1 = circle(r: edge - wall) - circle(r: 21 mm) - (spin(rect(200 mm, 1.8 mm), count: 6, step: 30 deg)) }
+  room_1 = cut(room_1_plan, depth: height - 24 mm - 15.5 mm)
+  sketch room_2_plan on xy(height - 15 mm) { room_2 = circle(r: edge - 10 mm) - circle(r: 21 mm) - (spin(rect(200 mm, 1.8 mm), count: 6, step: 30 deg)) }
+  room_2 = cut(room_2_plan, depth: height - 15 mm - 15.5 mm)
+  sketch room_3_plan on xy(height - 8 mm) { room_3 = circle(r: edge - 25 mm) - circle(r: 21 mm) - (spin(rect(200 mm, 1.8 mm), count: 6, step: 30 deg)) }
+  room_3 = cut(room_3_plan, depth: height - 8 mm - 15.5 mm)
+
+  // Openings low in the ribs, so the shot runs into every chamber while the base is upside down
+  sketch gate_plan on xy(wall + 14 mm) { gates = circle(r: 66 mm) - circle(r: 40 mm) - rect(24 mm, edge, center: [0, edge / 2]) }
+  gates = cut(gate_plan, depth: 14 mm)
+
+  // Cables come down the middle and leave by a trench to the back, open below
+  sketch well_half on xz { half = path([0, -1 mm], line([17 mm, -1 mm]), line([17 mm, 11 mm]), line([11 mm, 17 mm]), line([0, 17 mm])) }
+  well = cut(well_half, axis: y)
+  sketch trench_plan on xz { trench = rect(18 mm, 22 mm, corner: 2 mm) }
+  trench = cut(trench_plan, depth: edge + 1 mm)
+
+  // Three tabs hold the cables up and make them weave, so a tug at the back stops here
+  sketch tab_plan on xy {
+    tab_a = rect(12 mm, 5 mm, center: [-4 mm, 34 mm])
+    tab_b = rect(12 mm, 5 mm, center: [4 mm, 52 mm])
+    tab_c = rect(12 mm, 5 mm, center: [-4 mm, 70 mm])
+  }
+  tabs = extrude(tab_plan, 2.4 mm)
+
+  // Recesses for the rubber feet, and the filling hole that one of them closes
+  feet = hole(body.bottom, at: ring(center: [0, 0], d: 2 * edge - 23 mm, count: 7, start: 90 deg), d: 18.6 mm, depth: 1 mm)
+  sketch fill_plan on xy(wall + 1 mm) { filler = circle(d: 12 mm, center: [(edge - 11.5 mm) * cos(90 deg / 7), (edge - 11.5 mm) * sin(90 deg / 7)]) }
+  filler = cut(fill_plan, depth: wall + 2 mm)
+
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, height], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot_seats = axis(feet, at: feet.floor)
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

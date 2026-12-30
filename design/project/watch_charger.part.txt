@@ -1,0 +1,15 @@
+partdown 3
+part "Apple Watch charger" {
+  use branch = part("round_watch.part")
+  mass 30 g
+  color "#c9ccd0"
+  bought
+  designation "Apple Watch Magnetic Fast Charger to USB-C, 1 m"
+  sketch plan on xy { disc = circle(d: branch.puck_d) }
+  disc = extrude(plan, branch.puck_t)
+  soft = fillet(edges(disc.sides, disc.bottom + disc.top), 0.8 mm)
+  sketch face_plan on disc.top { white = circle(d: branch.puck_d - 3 mm) }
+  face_ring = cut(face_plan, depth: 0.05 mm)
+  color face_ring.floor "#ffffff"
+  frame back = place(origin: [0, 0, -0.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

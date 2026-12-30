@@ -1,0 +1,62 @@
+{
+ "title": "Knock the iPhone",
+ "format": "5.160",
+ "target": 2,
+ "body": "plugs.phone",
+ "inputs": [
+  "abs(round_twin.slide - 0.2 mm) <= 0.2 mm"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d1h9ytt62166136261;axis=z;parts=25jqv,1,0 2l21w,3,0 2mnn6,4,0 30c69,1,0 3nvwe,3,0 4i348,3,0 673u6,1,0 6x10l,1,0 72t4c,1,0 7umof,5,0 8q8dn,4,1 8tbus,1,0 9ulm2,1,0 a8zgb,29,0 agyu7,4,0 ajsjd,2,0 b08ar,1,0 bhhig,1,0 bxgwe,1,0 c9s1v,10,0 cayjk,1,0 ceg2w,3,0 d7ztj,1,0 dh2od,3,0 ear9z,6,2 f4kcr,1,0 ffyna,1,0 fo0fe,1,0 g70yk,1,0 gfxva,1,0 grtxt,1,0 h0w65,2,0 hqt61,1,0 ih1xw,1,0 is7q4,1,0 jj2z7,1,0 k14yp,1,0 keoad,1,0 kj7hw,1,0 kjiwg,1,0 kkf0m,1,0 mtgpu,1,0 ozt7m,1,0 pd4r1,1,0 ptjks,1,0 q9ee8,1,0 qam1m,1,0 qddsm,1,0 qgzh0,4,0 rakds,1,0 rn7sb,2,1 s5c39,6,0 sxkwx,1,0 ug643,1,0 vim8i,4,0 vnjy3,3,0 x8b2l,1,0 xal8n,1,0 xz6dz,1,0 yqkja,3,0 yugg2,1,0 zfgo9,2,0;8q8dn:contact=19,135.5,83.3,95.7 -13.8,18.6,-9.2,4.5 -0.6,78,20.5,51.8;ear9z:contact=19,135.5,19,19,32.4,35 -13.8,18.6,-13.8,-13.8,18.6,18.6 -0.6,78,-0.6,30,51,78;rn7sb:contact=19,135.5,77.9,101.1 -13.8,18.6,-8.7,3.8 -0.6,78,22,39;ear9z:material=PETG;abs(round_twin.slide - 0.2 mm) <%3D 0.2 mm @ round_twin.slide:mm1:0.2 @ abs(round_twin.slide-0.2) <%3D 0.2=true;#=1rdulj8",
+  "touches": "0=1;0:ear9z=1;1=0;2=0;3=0",
+  "strength": "formed=",
+  "answer": "source=d1h9ytt62166136261;axis=z;solid=1210800381;strength=1135222585;up=[0,0,1];asked=85150827;seconds=27",
+  "edges": "16q07bd=x 63.5~63.5 46.59~132.41 near min0:63.6 min1:49.51,y 11.9~11.9 11.9~11.9 near min:11.9 min:11.9,z 75.5~75.5 39.2~76.8 near max:76.8 max2:66.51|rim_edge convex [1,0,0] from [63.6,11.9,76.8] to [115.4,13.1,78] 0t7z-qbwx-156-8f9z-ad2j-@rqrd|cup curved [0,0.99,-0.06] from [49.51,8.5,-0.6] to [129.49,18.64,76.79] 0t7z-ntuw-57-ya3s-rsvn-@pd0e|rim_edge curved [-0.62,-0.6,0.29] from [43.63,10.4,59.13] to [46.59,13.1,66.51] 0t7z-w4uo-62-l38g-gccg-@kq86;1a1907p=x 115.5~115.5 46.59~132.41 near max0:115.4 max1:129.49,y 11.9~11.9 11.9~11.9 near min:11.9 min:11.9,z 75.5~75.5 39.2~76.8 near max:76.8 max2:66.51|rim_edge convex [1,0,0] from [63.6,11.9,76.8] to [115.4,13.1,78] 0t7z-qbwx-156-8f9z-ad2j-@rqrd|cup curved [0,0.99,-0.06] from [49.51,8.5,-0.6] to [129.49,18.64,76.79] 0t7z-ntuw-57-ya3s-rsvn-@pd0e|rim_edge curved [0.62,-0.6,0.29] from [132.41,10.4,59.13] to [135.37,13.1,66.51] 0t7z-i50e-62-fxl9-es23-@6i3v;17k3a7z=x 101.5~101.5 46.8~132.2 near min0:96.4 min1:129,y -4.1~-4.1 -4.1~-4.1 near min:-4.1 min:-4.1,z 46.5~46.5 41~51.5 near max:51.5 min2:46.2|plug_way flat [-1,0,0] from [96.4,-6.56,38.6] to [96.4,18.63,46.2] 0t7z-lpm3-49-@7enj|corners flat [-0.71,0,0.71] from [129,-4.1,39.2] to [132.2,11.9,42.4] 0t7z-lpm3-91-@f5fb|plug_way flat [0,0,-1] from [82.6,-5.4,46.2] to [96.4,-4.1,46.2] 0t7z-rmna-100-0c81-xg3p-@stp9"
+ },
+ "partBox": [
+  [19,-13.8,-0.6],
+  [135.52,18.64,78]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": "60 s",
+ "clamps": [
+  {
+   "name": "Dovetail",
+   "faces": [
+    "tongue flat [0.71,-0.71,0] from [30.5,-9,-0.6] to [34,-5.5,29.8] 0t7z-lpm3-141-@wim9",
+    "tongue flat [0.71,0.71,0] from [30.5,5.5,-0.6] to [34,9,29.8] 0t7z-lpm3-141-@w7vp"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Rim",
+   "faces": [
+    "rim_cut flat [0,-1,0] from [46.59,11.9,39.2] to [132.41,11.9,76.8] 0t7z-xup4-91-33ct-mwph-@w4n6"
+   ],
+   "spot": ["63.5 mm","11.9 mm","75.5 mm"],
+   "force": [0,"26 N",0],
+   "supports": false
+  },
+  {
+   "name": "Rim 2",
+   "faces": [
+    "rim_cut flat [0,-1,0] from [46.59,11.9,39.2] to [132.41,11.9,76.8] 0t7z-xup4-91-33ct-mwph-@w4n6"
+   ],
+   "spot": ["115.5 mm","11.9 mm","75.5 mm"],
+   "force": [0,"26 N",0],
+   "supports": false
+  },
+  {
+   "name": "Lip",
+   "faces": [
+    "pocket flat [0,1,0] from [46.8,-4.1,41] to [132.2,-4.1,51.5] 0t7z-lpm3-92-@y7nj"
+   ],
+   "spot": ["101.5 mm","-4.1 mm","46.5 mm"],
+   "force": [0,"-32 N",0],
+   "supports": false
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+partdown 3
+part "iPhone cup, any model: round" {
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 6, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+
+  // One cup for every iPhone from the 15 on, bare or in a case. The foot rests against the front lip and the back
+  // leans on the rim, so any thickness sits without play. A thinner one only leans back further
+  param wide = 85.4 mm in 78..92 mm "Pocket width"
+  param deep = 16 mm in 14..20 mm "Pocket depth"
+  param cable_d = 4 mm in 3..4.6 mm "Charge cable"
+  let cx = 89.5 mm
+  let zs = 41 mm
+  let bed = -0.6 mm
+  let lip = -4.1 mm
+  let w = wide / 2 + 3.2 mm
+  let rest = lip + deep
+  let back = rest + 6.6 mm
+  let front = -13.8 mm
+
+  sketch limb_view on xz(-8.6 mm) { outline = path([24 mm, bed], line([40 mm, bed]), spline([[46.33 mm, 3.72 mm], [53.75 mm, 6 mm], [61.17 mm, 3.72 mm], [67.5 mm, bed]]), line([cx, bed]), line([cx, 31 mm]), spline([[62 mm, 30.4 mm], [50 mm, 28.8 mm], [40 mm, 29.8 mm]], smooth: end), line([24 mm, 29.8 mm])) }
+  limb = extrude(limb_view, 20.2 mm)
+  soft = fillet(edges(limb.start + limb.end, limb.sides), 4 mm)
+  sketch cup_0 on xy(-0.6 mm) { outline = rect(2 * (12.5 mm), 8.6 mm - (-13.8 mm), center: [cx, (-13.8 mm + 8.6 mm) / 2], corner: 9 mm) }
+  sketch cup_1 on xy(8 mm) { outline = rect(2 * (14.4 mm), 8.6 mm - (-13.8 mm), center: [cx, (-13.8 mm + 8.6 mm) / 2], corner: 9 mm) }
+  sketch cup_2 on xy(15 mm) { outline = rect(2 * (w - 25 mm), 9 mm - (-13.8 mm), center: [cx, (-13.8 mm + 9 mm) / 2], corner: 9 mm) }
+  sketch cup_3 on xy(24 mm) { outline = rect(2 * (w - 15.4 mm), 11 mm - (front), center: [cx, (front + 11 mm) / 2], corner: 9 mm) }
+  sketch cup_4 on xy(32.5 mm) { outline = rect(2 * (w - 6.2 mm), back - 1.8 mm - (front), center: [cx, (front + back - 1.8 mm) / 2], corner: 8 mm) }
+  sketch cup_5 on xy(38.5 mm) { outline = rect(2 * (w - 0.9 mm), back - (front), center: [cx, (front + back) / 2], corner: 6.5 mm) }
+  sketch cup_6 on xy(46 mm) { outline = rect(2 * (w), back - (front), center: [cx, (front + back) / 2], corner: 6 mm) }
+  sketch cup_7 on xy(56 mm) { outline = rect(2 * (w), back - (front), center: [cx, (front + back) / 2], corner: 6 mm) }
+  sketch cup_8 on xy(66 mm) { outline = rect(2 * (w), back - (front), center: [cx, (front + back) / 2], corner: 6 mm) }
+  sketch cup_9 on xy(80 mm) { outline = rect(2 * (w), back - (front), center: [cx, (front + back) / 2], corner: 6 mm) }
+  cup = loft([cup_0, cup_1, cup_2, cup_3, cup_4, cup_5, cup_6, cup_7, cup_8, cup_9])
+  sketch root_plan on xz { root_end = rect(20 mm, 80 mm, center: [25.4 mm, 20 mm]) }
+  root_end = cut(root_plan)
+
+  // Tongue that drops into any module, with a spring that clicks into its notch
+  sketch tongue_plan on xy(-0.6 mm) { tongue = polygon([[38 mm, -5.5 mm], [35.4 mm, -5.5 mm], [35.4 mm, -5.5 mm], [34 mm, -5.5 mm], [30.5 mm, -9 mm], [24.5 mm, -9 mm], [24.5 mm, 9 mm], [30.5 mm, 9 mm], [34 mm, 5.5 mm], [38 mm, 5.5 mm]]) }
+  tongue = extrude(tongue_plan, 30.4 mm)
+  sketch nose_plan on xz { nose = polygon([[25 mm, 4.7 mm], [24.5 mm, 4.7 mm], [23.6 mm, 5.9 mm], [23.6 mm, 7.1 mm], [24.5 mm, 8 mm], [25 mm, 8 mm]]) }
+  nose = extrude(nose_plan, 18 mm, both: true)
+  sketch slit_plan on xz { slit = rect(1.2 mm, 22 mm, center: [27.2 mm, 9 mm], corner: 0.5 mm) }
+  slit = cut(slit_plan)
+
+  // Lug that the next module's rim covers
+  sketch lug_plan on xz(-9 mm) { lug = polygon([[26 mm, 29.8 mm], [19 mm, 29.8 mm], [19 mm, 27.6 mm], [24.1 mm, 22.5 mm], [26 mm, 22.5 mm]]) }
+  lug = extrude(lug_plan, 17 mm)
+
+  // Low in front so that the screen stays clear, high behind to lean on
+  sketch rim_plan on yz(200 mm) { above = path([back + 1 mm, 78 mm], line([back + 1 mm, 100 mm]), line([front - 1 mm, 100 mm]), line([front - 1 mm, 51.5 mm]), line([lip + 1.5 mm, 51.5 mm]), arc([rest, 66 mm], through: [rest - 4.25 mm, 55.75 mm]), line([rest, 78 mm])) }
+  rim_cut = cut(rim_plan, depth: 190 mm)
+  sketch leaf_plan on xz(30 mm) {
+    right = path([cx + (w + 1 mm), 58 mm], line([cx + w, 58 mm]), arc([cx + (w - 20 mm), 78 mm], center: [cx + (w - 20 mm), 58 mm], way: ccw), line([cx + (w - 20 mm), 92 mm]), line([cx + (w + 1 mm), 92 mm]))
+    left = path([cx - (w + 1 mm), 58 mm], line([cx - w, 58 mm]), arc([cx - (w - 20 mm), 78 mm], center: [cx - (w - 20 mm), 58 mm], way: cw), line([cx - (w - 20 mm), 92 mm]), line([cx - (w + 1 mm), 92 mm]))
+  }
+  leaf = cut(leaf_plan, depth: 60 mm)
+  rim_edge = fillet(edges(rim_cut + leaf), 1.2 mm)
+  // why: the phone stands on the shoulder of the plug, 3.7 mm above this shelf, so that the plug also reaches the
+  // port through the bottom of a case
+  sketch pocket_plan on yz(cx + wide / 2) { pocket = polygon([[lip, zs], [0, zs], [rest, zs - 1.8 mm], [rest, 100 mm], [lip, 100 mm]]) }
+  pocket = cut(pocket_plan, depth: wide)
+  // The lower corners are filled, clear of the round corners of any phone, so that the wall below stays whole
+  sketch corner_plan on xz(-rest - 1 mm) {
+    right_fill = polygon([[cx + wide / 2 + 1 mm, 43.4 mm], [cx + wide / 2 + 1 mm, 41 mm], [cx + wide / 2 - 3 mm, 37 mm], [cx + wide / 2 - 5.4 mm, 37 mm]])
+    left_fill = polygon([[cx - wide / 2 - 1 mm, 43.4 mm], [cx - wide / 2 - 1 mm, 41 mm], [cx - wide / 2 + 3 mm, 37 mm], [cx - wide / 2 + 5.4 mm, 37 mm]])
+  }
+  corners = extrude(corner_plan, deep + 2 mm)
+
+  // why: the port of a thicker phone lies further back and leans less, so the plug sits in a rocker that slides and
+  // tilts in here. Its two ears run in the slots and take the push and the pull
+  sketch bay_plan on yz(cx + 9.5 mm) { bay = polygon([[-7 mm, 38.6 mm], [-11.4 mm, 24.6 mm], [-11.4 mm, 21.8 mm], [40 mm, 21.8 mm], [40 mm, 38.6 mm]]) }
+  bay = cut(bay_plan, depth: 19 mm)
+  sketch cheek_plan on yz(cx + 11.1 mm) { cheek_way = polygon([[-8.6 mm, 31.4 mm], [-11.4 mm, 24.6 mm], [-11.4 mm, 21.8 mm], [40 mm, 21.8 mm], [40 mm, 31.4 mm]]) }
+  cheek_way = cut(cheek_plan, depth: 22.2 mm)
+  sketch ear_plan on yz(cx + 12 mm) {
+    ear_way = rect(17 mm, 5.9 mm, center: [0.4 mm, 35.6 mm], corner: 1 mm)
+    // The way in is narrower. Only a rocker tilted well forward goes through it, and in use it never tilts so far
+    ear_door = rect(34 mm, 4 mm, center: [24 mm, 35.6 mm])
+  }
+  ear_way = cut(ear_plan, depth: 24 mm)
+  sketch plug_plan on yz(cx + 6.9 mm) { plug_way = polygon([[-6.6 mm, 38 mm], [40 mm, 38 mm], [40 mm, 46.2 mm], [-5.4 mm, 46.2 mm], [-6.4 mm, 41 mm]]) }
+  plug_way = cut(plug_plan, depth: 13.8 mm)
+  sketch tip_plan on yz(cx + 4.9 mm) { tip_way = polygon([[rest - 3 mm, 46 mm], [40 mm, 46 mm], [40 mm, 53 mm], [rest - 3 mm, 53 mm]]) }
+  tip_way = cut(tip_plan, depth: 9.8 mm)
+  // A mark in the middle of the lip, to line the phone up with the plug
+  sketch mark_plan on xz(-front + 1 mm) { mark = polygon([[cx - 1.4 mm, 52.5 mm], [cx + 1.4 mm, 52.5 mm], [cx, 49.9 mm]]) }
+  mark = cut(mark_plan, depth: 6 mm)
+
+  // The cable turns below the plug with a 12 mm radius, runs up inside the limb and over the tongue into the trunk
+  let zt = zs - 23 mm
+  let zi = zt - 12 mm + cable_d / 2 + 0.6 mm
+  // First a slope of 45 degrees above its way, so that nothing starts in the air while it prints
+  sketch slope_plan on yz(cx - 1.5 mm) { slope = polygon([[-11.4 mm, zi], [-11.4 mm + 28 mm, zi + 28 mm], [-11.4 mm + 28 mm, zi - 1.2 mm], [8.6 mm - 2 mm, zi - 1.2 mm], [8.6 mm - 2 mm, zi]]) }
+  slope = cut(slope_plan, depth: 9 mm)
+  sketch slope_plan_2 on yz(cx - 10 mm) { slope_2 = polygon([[-7.6 mm, zi], [16.4 mm, zi + 24 mm], [16.4 mm, zi - 1.2 mm], [8.6 mm - 2 mm, zi - 1.2 mm], [8.6 mm - 2 mm, zi]]) }
+  slope_2 = cut(slope_plan_2, depth: cx - 60 mm)
+  sketch under_plan on xz(-8.6 mm) { under = polygon([[49 mm, 23.77 mm], [70.48 mm, 8.27 mm], [72.48 mm, 7.2 mm], [49 mm, 7.2 mm]]) }
+  under = extrude(under_plan, 19.6 mm)
+  sketch turn_plan on xz(7.6 mm) { turn_way = stroke([cx, zt + 6 mm], line([cx, zt]), arc([cx - 19.0218 mm, zt - 9.7311 mm], center: [cx - 12 mm, zt], way: cw), line([60.54 mm, 15.44 mm]), width: cable_d + 1.2 mm) }
+  turn_way = cut(turn_plan, depth: 7.6 mm + 8.6 mm - 1.6 mm)
+  sketch swing_plan on xz(11.4 mm) { swing_way = stroke([cx, zt + 6 mm], line([cx, zt]), arc([cx - 6 mm, zt - 10.392 mm], center: [cx - 12 mm, zt], way: cw), width: cable_d + 1.2 mm) }
+  swing_way = cut(swing_plan, depth: 14 mm)
+  sketch groove_plan on xz(-(8.6 mm - 2.6 mm - cable_d)) { groove = stroke([cx - 12 mm, zt - 12 mm], arc([cx - 19.0218 mm, zt - 9.7311 mm], center: [cx - 12 mm, zt], way: cw), line([48.4 mm, 24.2 mm]), spline([[44 mm, 27 mm], [39 mm, 28 mm]], smooth: start), width: cable_d + 0.8 mm) }
+  groove = cut(groove_plan, depth: cable_d + 1.1 mm)
+  // Only the lower edge of the groove has a lip. It keeps the cable in
+  sketch mouth_plan on xz(-(8.6 mm - 1.6 mm)) { mouth = move(stroke([cx, zt + 6 mm], line([cx, zt]), arc([cx - 19.0218 mm, zt - 9.7311 mm], center: [cx - 12 mm, zt], way: cw), line([48.4 mm, 24.2 mm]), spline([[44 mm, 27 mm], [39 mm, 28 mm]], smooth: start), width: 0.9 * cable_d), by: [0, 0.75 mm]) }
+  mouth = cut(mouth_plan, depth: 14 mm)
+  let cw = cable_d / 2 + 0.4 mm
+  sketch top_plan on yz(41 mm) { top_way = polygon([[-cw, 25.6 mm], [cw, 25.6 mm], [cw, 31 mm], [-cw - 3.1 mm, 31 mm]]) }
+  top_way = cut(top_plan, depth: 24 mm)
+  sketch drop_plan on xy(31 mm) { drop_way = rect(6.5 mm, 10 mm + cw, center: [39 mm, (10 mm - cw) / 2], corner: 1.6 mm) }
+  drop_way = cut(drop_plan, depth: 5.4 mm)
+
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The ears in their slots, where a bare iPhone 17 puts them
+  frame ears = place(origin: [cx, -2.45 mm, 35.6 mm], z: [1, 0, 0], x: [0, sin(14 deg), cos(14 deg)])
+  frame print_bed = place(origin: [cx - 20 mm, 0, bed], z: [0, 0, -1])
+}

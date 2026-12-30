@@ -1,0 +1,62 @@
+partdown 3
+part "Blocky root hub" {
+  use ring = part("click_tester.part")
+  material "PETG"
+  color "#f1eee6"
+  made by print(walls: 6, infill: 65)
+  or made by print(process: "SLS"), material "PA12"
+
+  param height = 34 mm in 32..44 mm "Hub height"
+  param fit = 0.2 mm in 0.1..0.4 mm "Gap round the roots' tongues"
+  let edge = 50 mm
+  // A low stepped block with the first joint on top. Its corners are cut at 45 degrees to take the roots
+  sketch block_plan on xy { block = rect(88 mm, 88 mm) & turn(rect(2 * edge, 2 * edge), 45 deg) }
+  block = extrude(block_plan, height - 9 mm)
+  crisp = chamfer(edges(block.top, block.sides), 1.2 mm)
+  sketch step_plan on xy(height - 10 mm) { step = rect(56 mm, 56 mm, corner: 1 mm) }
+  step = extrude(step_plan, 10 mm)
+  step_edge = chamfer(edges(step.top, step.sides), 0.8 mm)
+  sketch spigot_half on xz { half = path([10 mm, height - 2 mm], line([10 mm, height + 21 mm]), line([14.7 mm, height + 21 mm]), line([16.3 mm, height + 19.4 mm]), line([16.3 mm, height + 17 mm]), line([14.7 mm, height + 15.4 mm]), line([14.7 mm, height + 13.4 mm]), line([ring.root_r, height + 11.5 mm]), line([ring.root_r, height - 2 mm])) }
+  spigot = revolve(spigot_half, axis: y)
+  sketch relief_plan on xy(height) { relief = circle(r: 21.5 mm) - circle(r: ring.root_r) }
+  relief = cut(relief_plan, depth: 0.4 mm)
+  sketch bore_plan on xy(height + 21 mm) { bore = circle(r: 10 mm) }
+  bore = cut(bore_plan, depth: height + 22 mm)
+
+  // Twelve lugs near the tip lock over the teeth in the next socket, and set the direction in steps of 30 degrees.
+  // Their undersides slope at 45 degrees, so they print cleanly
+  sketch lug_gaps on xy(height + 21 mm) { gaps = circle(r: 16.5 mm) - circle(r: 14.7 mm) - spin(polygon([[13 mm, -1.366 mm], [17 mm, -1.787 mm], [17 mm, 1.787 mm], [13 mm, 1.366 mm]]), count: 12, step: 30 deg) }
+  lugs = cut(lug_gaps, depth: 5.6 mm)
+
+  // Twelve notches that the two noses of the lock drop into
+  sketch notch_plan_12 on xy(height + 9.8 mm) { notches = spin(polygon([[ring.nose_r - 0.1 mm, -2.4 mm], [18 mm, -2.8 mm], [18 mm, 2.8 mm], [ring.nose_r - 0.1 mm, 2.4 mm]]), count: 12, step: 30 deg) }
+  notches = cut(notch_plan_12, depth: 9.8 mm)
+
+  // why: the roots push up when the tree stands, so their slots are open below and closed on top
+  sketch slot_plan on xy(20.5 mm) { slots = spin(turn(polygon([[52 mm, -5.5 mm - fit], [46 mm, -5.5 mm - fit], [42 mm, -9.5 mm - fit], [37 mm - fit, -9.5 mm - fit], [37 mm - fit, 9.5 mm + fit], [42 mm, 9.5 mm + fit], [46 mm, 5.5 mm + fit], [52 mm, 5.5 mm + fit]]), 45 deg), count: 4, step: 90 deg) }
+  slots = cut(slot_plan, depth: 22 mm)
+  // A notch in each slot for the root's click nose
+  sketch notch_plan on place(origin: [6.7175 mm, -6.7175 mm, 0], z: [0.707107, -0.707107, 0], x: [0.707107, 0.707107, 0]) { notch = polygon([[37.5 mm, 6 mm], [35.9 mm, 7.6 mm], [35.9 mm, 10.2 mm], [37.5 mm, 10.2 mm]]) }
+  one_notch = cut(notch_plan, depth: 19 mm)
+  root_notches = spin(one_notch, count: 4, about: z)
+
+  // Cables come down the middle and leave by a trench to the back
+  sketch well_half on xz { well = path([0, -1 mm], line([16 mm, -1 mm]), line([16 mm, 10 mm]), line([10 mm, 16 mm]), line([0, 16 mm])) }
+  well = cut(well_half, axis: y)
+  sketch trench_plan on xz { trench = rect(17 mm, 22 mm, corner: 2 mm) }
+  trench = cut(trench_plan, depth: edge + 1 mm)
+  // Two tabs make the cables weave, so a tug at the back stops here
+  sketch tab_plan on xy {
+    tab_a = rect(11 mm, 5 mm, center: [-4 mm, 24 mm])
+    tab_b = rect(11 mm, 5 mm, center: [4 mm, 40 mm])
+  }
+  tabs = extrude(tab_plan, 2.4 mm)
+
+  // It hangs 1 mm clear of the desk, so that only the roots touch it
+  frame base_floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, height], z: [0, 0, 1], x: [1, 0, 0])
+  let turn_a = 45 deg
+  frame root_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(turn_a), sin(turn_a), 0])
+  frame root_seats = spin(root_seat, count: 4, about: z)
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

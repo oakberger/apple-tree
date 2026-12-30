@@ -1,0 +1,31 @@
+partdown 3
+assembly "Round tree on roots" {
+  // Nothing bought but the chargers: no weight, no rubber feet, no tape
+  use hub = part("round_hub.part")
+  use roots = part("round_root.part", copies: 5)
+  use twin = part("round_twin.part", height: 120 mm)
+  use cap = part("round_cap.part")
+  use phone = part("round_magsafe.part")
+  use airpods = part("round_magsafe.part", mirror: yz)
+  use phone_charger = part("magsafe_charger.part")
+  use airpods_charger = part("magsafe_charger.part")
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // why: only the roots touch the desk, so it cannot rock on the hub
+  frame lifted = place(origin: [0, 0, 1 mm], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand = fixed(lifted, hub.base_floor, same_way: true)
+  joint root_clicks = fixed(hub.root_seats, roots.hub, same_way: true)
+  joint click_1 = fixed(hub.seat, twin.foot, same_way: true)
+  joint click_2 = fixed(twin.seat, cap.foot, same_way: true)
+  joint hang_phone = fixed(twin.branch, phone.root, same_way: true)
+  joint hang_airpods = fixed(twin.branch_b, airpods.root, same_way: true)
+
+  // Apple's own chargers, pushed into their seats
+  joint seat_phone = fixed(phone.charger, phone_charger.back, same_way: true)
+  fit grip_phone = pressed(phone, phone_charger, by: 0.15 mm)
+  joint seat_airpods = fixed(airpods.charger, airpods_charger.back, same_way: true)
+  fit grip_airpods = pressed(airpods, airpods_charger, by: 0.15 mm)
+
+  // The springs are drawn unbent, so each nose sinks a little into the crest it presses on
+  fit press_0 = pressed(twin, hub, by: 0.7 mm)
+  fit press_1 = pressed(cap, twin, by: 0.7 mm)
+}

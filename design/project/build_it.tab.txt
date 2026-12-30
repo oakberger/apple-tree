@@ -1,0 +1,2283 @@
+{
+ "title": "Build it",
+ "about": "Print, fill, click together, run the cables",
+ "show": "build",
+ "format": "4.160",
+ "buy": [
+  {
+   "name": "{material} filament, white",
+   "parts": [
+    "round_base.part",
+    "round_ipad.part",
+    "round_module.part",
+    "round_twin.part",
+    "round_magsafe.part",
+    "round_watch.part",
+    "block_base.part",
+    "block_ipad.part",
+    "block_module.part",
+    "block_twin.part",
+    "block_magsafe.part",
+    "block_watch.part",
+    "round_bend.part",
+    "round_bough.part",
+    "round_iphone_any.part",
+    "round_airpods_pro_3.part",
+    "block_iphone_any.part",
+    "block_airpods_pro_3.part",
+    "plug_rocker.part",
+    "fill_stopper.part",
+    "round_hub.part",
+    "round_root.part",
+    "block_hub.part",
+    "block_root.part"
+   ],
+   "note": "About {parts.mass as mass} for all seven trees",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, white, for the other cups",
+   "parts": [
+    "round_iphone_17.part",
+    "round_iphone_18_pro.part",
+    "round_iphone_18_pro_max.part",
+    "round_iphone_air.part",
+    "round_iphone_duo.part",
+    "round_iphone_16_plus.part",
+    "round_iphone_16_pro.part",
+    "round_iphone_16_pro_max.part",
+    "round_iphone_15_pro.part",
+    "round_iphone_15_pro_max.part",
+    "round_airpods_5.part",
+    "round_airpods_pro_2.part",
+    "round_airpods_pro_1.part",
+    "block_iphone_17.part",
+    "block_iphone_18_pro.part",
+    "block_iphone_18_pro_max.part",
+    "block_iphone_air.part",
+    "block_iphone_duo.part",
+    "block_iphone_16_plus.part",
+    "block_iphone_16_pro.part",
+    "block_iphone_16_pro_max.part",
+    "block_iphone_15_pro.part",
+    "block_iphone_15_pro_max.part",
+    "block_airpods_5.part",
+    "block_airpods_pro_2.part",
+    "block_airpods_pro_1.part"
+   ],
+   "note": "About 55 to 75 g for a cup. Print only the ones that you need.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, sage green",
+   "parts": [
+    "round_cap.part",
+    "block_cap.part",
+    "top_pen_cup.part",
+    "top_hooks.part",
+    "top_stand.part",
+    "top_fir.part",
+    "top_step_fir.part"
+   ],
+   "note": "About {parts.mass as mass} for the dishes and every other top",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "USB-C charge cable for the iPad, 2 m",
+   "count": 4,
+   "note": "One for each tree. A thin, soft one bends best."
+  },
+  {
+   "name": "USB-C power adapter with 4 ports",
+   "count": 4,
+   "note": "One for each tree with chargers. Look for at least 20 W on every port."
+  },
+  {
+   "name": "Thin double-sided tape, 0.5 mm",
+   "count": 1,
+   "note": "Only if a charger or plug sits loose in its ribs."
+  }
+ ],
+ "tools": [
+  "Small funnel",
+  "Scissors",
+  "Calipers or a ruler"
+ ],
+ "inputs": [
+  "54 mm <= round_magsafe.puck_d <= 58 mm",
+  "54 mm <= block_magsafe.puck_d <= 58 mm",
+  "26 mm <= round_watch.puck_d <= 32 mm",
+  "26 mm <= block_watch.puck_d <= 32 mm",
+  "0.1 mm <= click_tester.play <= 0.4 mm",
+  "1.4 mm <= click_tester.spring_t <= 2 mm",
+  "10 mm <= round_ipad.slot <= 22 mm",
+  "10 mm <= block_ipad.slot <= 22 mm",
+  "170 mm <= round_base.size <= 178 mm",
+  "170 mm <= block_base.size <= 178 mm"
+ ],
+ "before": [
+  {
+   "title": "Measure your chargers",
+   "note": "MagSafe charger: the seats fit {round_magsafe.puck_d as length (mm):1} across, {round_magsafe.puck_t as length (mm):1} thick.\nWatch charger: {round_watch.puck_d as length (mm):1} across, {round_watch.puck_t as length (mm):1} thick. That one is a guess, so do measure it.\niPad in its case: up to {round_ipad.slot as length (mm):0} thick.",
+   "do": {
+    "tool": "calipers",
+    "scrap": [
+     "56 mm",
+     "4.5 mm",
+     "#e8e8ea"
+    ],
+    "on": "all"
+   }
+  },
+  {
+   "title": "Print two click testers",
+   "note": "They have the real joint and take little plastic. The lock ring inside is printed in place and held by four hair-thin ties, so squeeze the two buttons once to free it.\nSqueeze, push one tester onto the other, let go and turn it clockwise until it clicks. Pull hard: it should stay. Then squeeze, turn back and lift.\nIf the buttons are too stiff, or they don't spring back, change Lock ring thickness on the click tester. If the parts jam or wobble, change Gap in the joint. Every module follows.\nSqueeze every new module's buttons once before you use it, and scrape off any brim there.\nYou need a bed of at least 180 \u00d7 180 mm for the bases.",
+   "do": {
+    "tool": "printer_3d",
+    "does": "add",
+    "scrap": [
+     "46 mm",
+     "36 mm",
+     "#f1eee6"
+    ],
+    "on": "all"
+   }
+  }
+ ],
+ "flexible": [
+  "round.ballast",
+  "blocky.ballast",
+  "reshaped.ballast",
+  "plugs.ballast",
+  "short.ballast"
+ ],
+ "steps": [
+  {
+   "title": "Fill the bases and stick on the feet",
+   "note": "Turn the base upside down, with its peg inside a roll of tape so that it sits level.\nPour the shot through the round hole with a funnel and shake it into every chamber: about {round_ballast.mass / 3 as mass} for a round base, {block_ballast.mass / 2 as mass} for a blocky one.\nPress a rubber foot into each recess. The one over the hole keeps the shot in, so wipe that spot clean first.\nNo shot? Dry sand or fine gravel weighs about a third as much. Press the printed stopper into the hole instead of a foot, leave the other feet off, and hold the trunk with your other hand when you take a device.",
+   "moves": [
+    {
+     "add": "blocky.base",
+     "on": "round.base",
+     "from": "+z"
+    },
+    {
+     "add": "reshaped.base",
+     "on": "round.base",
+     "from": "+z"
+    },
+    {
+     "add": "plugs.base",
+     "on": "round.base",
+     "from": "+z"
+    },
+    {
+     "add": "short.base",
+     "on": "blocky.base",
+     "from": "+z"
+    },
+    {
+     "on": "round.base",
+     "up": "-z"
+    },
+    {
+     "add": "round.ballast",
+     "on": "round.base",
+     "from": "-z"
+    },
+    {
+     "add": "blocky.ballast",
+     "on": "blocky.base",
+     "from": "-z"
+    },
+    {
+     "add": "reshaped.ballast",
+     "on": "reshaped.base",
+     "from": "-z"
+    },
+    {
+     "add": "plugs.ballast",
+     "on": "plugs.base",
+     "from": "-z"
+    },
+    {
+     "add": "short.ballast",
+     "on": "short.base",
+     "from": "-z"
+    },
+    {
+     "add": "round.feet",
+     "on": "round.base",
+     "from": "-z",
+     "glue": false
+    },
+    {
+     "add": "blocky.feet",
+     "on": "blocky.base",
+     "from": "-z",
+     "glue": false
+    },
+    {
+     "add": "reshaped.feet",
+     "on": "reshaped.base",
+     "from": "-z",
+     "glue": false
+    },
+    {
+     "add": "plugs.feet",
+     "on": "plugs.base",
+     "from": "-z",
+     "glue": false
+    },
+    {
+     "add": "short.feet",
+     "on": "short.base",
+     "from": "-z",
+     "glue": false
+    }
+   ]
+  },
+  {
+   "title": "Put the chargers in their branches",
+   "note": "The iPhone and the AirPods use the same branch, one of them printed as its mirror image.\nPass the plug through the big hole from the front and slide the cable out along the slot.\nPush the charger straight in with both thumbs, white side out. Four thin ribs in the seat are crushed a little and are meant to grip it. If it's loose, put a ring of thin double-sided tape under it. Press the cable into the groove behind.",
+   "moves": [
+    {
+     "on": "round.base",
+     "up": "+z"
+    },
+    {
+     "add": "round.phone_charger",
+     "on": "round.phone",
+     "from": "-y"
+    },
+    {
+     "add": "round.airpods_charger",
+     "on": "round.airpods",
+     "from": "-y"
+    },
+    {
+     "add": "round.watch_charger",
+     "on": "round.watch",
+     "from": "-y"
+    },
+    {
+     "add": "blocky.phone_charger",
+     "on": "blocky.phone",
+     "from": "-y"
+    },
+    {
+     "add": "blocky.airpods_charger",
+     "on": "blocky.airpods",
+     "from": "-y"
+    },
+    {
+     "add": "blocky.watch_charger",
+     "on": "blocky.watch",
+     "from": "-y"
+    },
+    {
+     "add": "reshaped.phone_charger",
+     "on": "reshaped.phone",
+     "from": "-y"
+    },
+    {
+     "add": "reshaped.airpods_charger",
+     "on": "reshaped.airpods",
+     "from": "-y"
+    },
+    {
+     "add": "reshaped.watch_charger",
+     "on": "reshaped.watch",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Click on the iPad module",
+   "note": "Squeeze its two buttons and push it right down, with its ledge almost at the back. Let go and turn it clockwise, like a jar lid, until it clicks with the ledge straight behind. It's a short turn, about 12 degrees.\nEach joint has two buttons. Standing out by a millimetre means locked. Flush means keep turning.\nDrop one end of the iPad cable down the trunk and lay the rest along the groove. Leave about 40 cm free.",
+   "moves": [
+    {
+     "add": "round.ipad",
+     "on": "round.base",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "blocky.ipad",
+     "on": "blocky.base",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "reshaped.ipad",
+     "on": "reshaped.base",
+     "from": "+z",
+     "by": "snap"
+    }
+   ],
+   "wires": [
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "round.ipad",
+      "75 mm",
+      "36 mm",
+      "13.6 mm"
+     ],
+     "via": [
+      [
+       "round.ipad",
+       "72 mm",
+       "0 mm",
+       "14.4 mm"
+      ],
+      [
+       "round.ipad",
+       "30 mm",
+       "0 mm",
+       "32 mm"
+      ],
+      [
+       "round.ipad",
+       "6 mm",
+       "0 mm",
+       "30 mm"
+      ],
+      [
+       "round.base",
+       "-6 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "round.base",
+       "-6 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "round.base",
+       "-6 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-157.8 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "blocky.ipad",
+      "75 mm",
+      "36 mm",
+      "13.6 mm"
+     ],
+     "via": [
+      [
+       "blocky.ipad",
+       "72 mm",
+       "0 mm",
+       "14.4 mm"
+      ],
+      [
+       "blocky.ipad",
+       "30 mm",
+       "0 mm",
+       "32 mm"
+      ],
+      [
+       "blocky.ipad",
+       "6 mm",
+       "0 mm",
+       "30 mm"
+      ],
+      [
+       "blocky.base",
+       "-6 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "blocky.base",
+       "-6 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "blocky.base",
+       "-6 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "142.2 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add the iPhone level",
+   "note": "Push the short module down, turn it clockwise until it clicks with its socket to the right, and check that both buttons stand out.\nSlide the branch down into the socket until it clicks, and drop its plug down the trunk.\nThe cable has to lie in the slot, below the rim, or the next module won't go down and turn.",
+   "moves": [
+    {
+     "add": "round.phone_module",
+     "on": "round.ipad",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "round.phone",
+     "on": "round.phone_module",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "blocky.phone_module",
+     "on": "blocky.ipad",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "blocky.phone",
+     "on": "blocky.phone_module",
+     "from": "+z",
+     "by": "snap"
+    }
+   ],
+   "wires": [
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "round.phone_charger",
+      0,
+      0,
+      "0.2 mm"
+     ],
+     "via": [
+      [
+       "round.phone",
+       "51 mm",
+       "3 mm",
+       "20.2 mm"
+      ],
+      [
+       "round.phone",
+       "45 mm",
+       "6 mm",
+       "21.3 mm"
+      ],
+      [
+       "round.phone",
+       "39 mm",
+       "6 mm",
+       "25 mm"
+      ],
+      [
+       "round.phone",
+       "38 mm",
+       "2 mm",
+       "28.2 mm"
+      ],
+      [
+       "round.phone",
+       "30 mm",
+       "0 mm",
+       "28.4 mm"
+      ],
+      [
+       "round.phone_module",
+       "-2 mm",
+       "-4 mm",
+       "40 mm"
+      ],
+      [
+       "round.ipad",
+       "-4 mm",
+       "2 mm",
+       "20 mm"
+      ],
+      [
+       "round.base",
+       "-2 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "round.base",
+       "-2 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "round.base",
+       "-2 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-152.6 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "blocky.phone_charger",
+      0,
+      0,
+      "0.2 mm"
+     ],
+     "via": [
+      [
+       "blocky.phone",
+       "55 mm",
+       "3 mm",
+       "19.6 mm"
+      ],
+      [
+       "blocky.phone",
+       "49.5 mm",
+       "6.3 mm",
+       "19.6 mm"
+      ],
+      [
+       "blocky.phone",
+       "41 mm",
+       "6.3 mm",
+       "19.6 mm"
+      ],
+      [
+       "blocky.phone",
+       "39 mm",
+       "6 mm",
+       "25.5 mm"
+      ],
+      [
+       "blocky.phone",
+       "38 mm",
+       "2 mm",
+       "28.2 mm"
+      ],
+      [
+       "blocky.phone",
+       "30 mm",
+       "0 mm",
+       "28.4 mm"
+      ],
+      [
+       "blocky.phone_module",
+       "-2 mm",
+       "-4 mm",
+       "40 mm"
+      ],
+      [
+       "blocky.ipad",
+       "-4 mm",
+       "2 mm",
+       "20 mm"
+      ],
+      [
+       "blocky.base",
+       "-2 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "blocky.base",
+       "-2 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "blocky.base",
+       "-2 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "147.4 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add the AirPods and Watch level",
+   "note": "The tall module has two sockets. AirPods left, Watch right, plugs down the trunk one at a time.\nKeep the Watch up here, so that a closed band clears the iPad behind it.",
+   "moves": [
+    {
+     "add": "round.twin",
+     "on": "round.phone_module",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "round.airpods",
+     "on": "round.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "round.watch",
+     "on": "round.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "blocky.twin",
+     "on": "blocky.phone_module",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "blocky.airpods",
+     "on": "blocky.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "blocky.watch",
+     "on": "blocky.twin",
+     "from": "+z",
+     "by": "snap"
+    }
+   ],
+   "wires": [
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "round.airpods_charger",
+      0,
+      0,
+      "0.2 mm"
+     ],
+     "via": [
+      [
+       "round.airpods",
+       "-51 mm",
+       "3 mm",
+       "20.2 mm"
+      ],
+      [
+       "round.airpods",
+       "-45 mm",
+       "6 mm",
+       "21.3 mm"
+      ],
+      [
+       "round.airpods",
+       "-39 mm",
+       "6 mm",
+       "25 mm"
+      ],
+      [
+       "round.airpods",
+       "-38 mm",
+       "2 mm",
+       "28.2 mm"
+      ],
+      [
+       "round.airpods",
+       "-30 mm",
+       "0 mm",
+       "28.4 mm"
+      ],
+      [
+       "round.twin",
+       "-3 mm",
+       "4 mm",
+       "85 mm"
+      ],
+      [
+       "round.phone_module",
+       "2 mm",
+       "5 mm",
+       "30 mm"
+      ],
+      [
+       "round.base",
+       "2 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "round.base",
+       "2 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "round.base",
+       "2 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-147.4 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "round.watch_charger",
+      0,
+      0,
+      "0.2 mm"
+     ],
+     "via": [
+      [
+       "round.watch",
+       "73 mm",
+       "3.5 mm",
+       "49 mm"
+      ],
+      [
+       "round.watch",
+       "69 mm",
+       "6.3 mm",
+       "46 mm"
+      ],
+      [
+       "round.watch",
+       "57 mm",
+       "6 mm",
+       "37 mm"
+      ],
+      [
+       "round.watch",
+       "44.4 mm",
+       "6 mm",
+       "23.6 mm"
+      ],
+      [
+       "round.watch",
+       "39 mm",
+       "6 mm",
+       "27 mm"
+      ],
+      [
+       "round.watch",
+       "39 mm",
+       "1.5 mm",
+       "28.4 mm"
+      ],
+      [
+       "round.watch",
+       "30 mm",
+       "0 mm",
+       "28.4 mm"
+      ],
+      [
+       "round.twin",
+       "6 mm",
+       "0 mm",
+       "85 mm"
+      ],
+      [
+       "round.phone_module",
+       "6 mm",
+       "0 mm",
+       "30 mm"
+      ],
+      [
+       "round.base",
+       "6 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "round.base",
+       "6 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "round.base",
+       "6 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-142.2 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "blocky.airpods_charger",
+      0,
+      0,
+      "0.2 mm"
+     ],
+     "via": [
+      [
+       "blocky.airpods",
+       "-55 mm",
+       "3 mm",
+       "19.6 mm"
+      ],
+      [
+       "blocky.airpods",
+       "-49.5 mm",
+       "6.3 mm",
+       "19.6 mm"
+      ],
+      [
+       "blocky.airpods",
+       "-41 mm",
+       "6.3 mm",
+       "19.6 mm"
+      ],
+      [
+       "blocky.airpods",
+       "-39 mm",
+       "6 mm",
+       "25.5 mm"
+      ],
+      [
+       "blocky.airpods",
+       "-38 mm",
+       "2 mm",
+       "28.2 mm"
+      ],
+      [
+       "blocky.airpods",
+       "-30 mm",
+       "0 mm",
+       "28.4 mm"
+      ],
+      [
+       "blocky.twin",
+       "-3 mm",
+       "4 mm",
+       "85 mm"
+      ],
+      [
+       "blocky.phone_module",
+       "2 mm",
+       "5 mm",
+       "30 mm"
+      ],
+      [
+       "blocky.base",
+       "2 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "blocky.base",
+       "2 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "blocky.base",
+       "2 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "152.6 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "blocky.watch_charger",
+      0,
+      0,
+      "0.2 mm"
+     ],
+     "via": [
+      [
+       "blocky.watch",
+       "73 mm",
+       "3.5 mm",
+       "50 mm"
+      ],
+      [
+       "blocky.watch",
+       "69 mm",
+       "6.3 mm",
+       "50 mm"
+      ],
+      [
+       "blocky.watch",
+       "56 mm",
+       "6.3 mm",
+       "48 mm"
+      ],
+      [
+       "blocky.watch",
+       "56 mm",
+       "6.3 mm",
+       "21 mm"
+      ],
+      [
+       "blocky.watch",
+       "42 mm",
+       "6.3 mm",
+       "19.4 mm"
+      ],
+      [
+       "blocky.watch",
+       "39 mm",
+       "6 mm",
+       "25.5 mm"
+      ],
+      [
+       "blocky.watch",
+       "38 mm",
+       "2 mm",
+       "28.2 mm"
+      ],
+      [
+       "blocky.watch",
+       "30 mm",
+       "0 mm",
+       "28.4 mm"
+      ],
+      [
+       "blocky.twin",
+       "6 mm",
+       "0 mm",
+       "85 mm"
+      ],
+      [
+       "blocky.base",
+       "6 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "blocky.base",
+       "6 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "blocky.base",
+       "6 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "157.8 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Click on the top and plug in",
+   "note": "Push the top down and turn it until it clicks. It covers the last cable slots and locks both branches in.\nFeel every joint: all the buttons should stand out.\nTip the tree on its side, weave the cables behind the three tabs in the trench, and lead them out at the back.\nCarry the tree with both hands under the base, which is heavy. The locks are meant to hold it if someone does grab the trunk, but only when every button stands out.\nThe Watch charger's cable is 1 m, and about half of it is inside, so the adapter has to sit within about half a metre. If it can't, add a USB-C extension.\nPlug in and hang up one device at a time. Each should come off with one hand, pulled straight at you.",
+   "moves": [
+    {
+     "add": "round.cap",
+     "on": "round.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "blocky.cap",
+     "on": "blocky.twin",
+     "from": "+z",
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Reshape it with a bend and a bough",
+   "note": "This is the round tree again, with four more pieces.\nThe bend goes between any two modules and leans the trunk above it, in any of 12 directions.\nThe bough takes a branch's place and carries a second trunk of one level.\nTo rearrange or repair a tree, start at the top: squeeze a joint's two buttons, turn that piece back anticlockwise, and keep squeezing while you lift it off. Then the branch below it lifts out by hand.",
+   "moves": [
+    {
+     "add": "reshaped.twin",
+     "on": "reshaped.ipad",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "reshaped.phone",
+     "on": "reshaped.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "reshaped.bough",
+     "on": "reshaped.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "reshaped.bend",
+     "on": "reshaped.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "reshaped.phone_module",
+     "on": "reshaped.bend",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "reshaped.watch",
+     "on": "reshaped.phone_module",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "reshaped.cap",
+     "on": "reshaped.phone_module",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "reshaped.side",
+     "on": "reshaped.bough",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "reshaped.airpods",
+     "on": "reshaped.side",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "reshaped.side_cap",
+     "on": "reshaped.side",
+     "from": "+z",
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Pick a cup for ordinary cables",
+   "note": "The trees with plugs wear one iPhone cup that takes every iPhone from the 15 on, bare or in a case up to 3 mm thick, with nothing to set. The iPhone Duo fits closed, without a case. Print that cup and its small plug rocker.\nIf you'd rather have a cup cut to one bare model, this block holds one for each, named after its models in Parts here and in the editor. For a case, set Case thickness on it first. It holds the plug itself, with no rocker.\nEach AirPods case has a cup of its own. The trees wear the one for AirPods Pro 3.\nThe iPhone cups hang on the right of the tree and the AirPods cups on the left. To swap sides, mirror a cup in your slicer. On the fitted iPhone Duo cup, also give Port off the middle a minus sign.\nOn a tree with an iPad, turn the iPhone's level one click towards the front, as on the round tree here, so that the phone leans clear of the iPad.",
+   "moves": [
+    {
+     "add": "cups.round_iphone_17",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_iphone_18_pro",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_iphone_18_pro_max",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_iphone_air",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_iphone_duo",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_iphone_16_plus",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_iphone_16_pro",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_iphone_16_pro_max",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_iphone_15_pro",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_iphone_15_pro_max",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_airpods_5",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_airpods_pro_2",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.round_airpods_pro_1",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_iphone_17",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_iphone_18_pro",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_iphone_18_pro_max",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_iphone_air",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_iphone_duo",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_iphone_16_plus",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_iphone_16_pro",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_iphone_16_pro_max",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_iphone_15_pro",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_iphone_15_pro_max",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_airpods_5",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_airpods_pro_2",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "cups.block_airpods_pro_1",
+     "on": "reshaped.base",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Or charge from ordinary cables",
+   "note": "The cups fit the same branch sockets as the MagSafe branches. They print standing on their flat undersides without supports. Give them a brim, as the foot is small.\nFor the iPhone, measure your plug across its wide face and set Plug body width on the rocker to match. Press the plug into the rocker, foot on the ledge. Four thin ribs are meant to grip its edges. If it's still loose, add a layer of tape at each edge.\nTilt the rocker so that its cable end points out at you from behind the cup. Slide its two ears into the slots, then swing the cable end in. From then on it can slide and tilt a little, but not come out.\nFor AirPods, push the plug straight into the slot from behind. Set Plug body width and thickness on that cup first, most of all for a Lightning plug, whose size is a guess.\nPress the cable round the bend and up into the groove, and drop the other end down the trunk. Hang the cup up like any branch, then lock the next piece on top.\nThe first time, set the iPhone's foot against the front lip, line its middle up with the mark, and lower it until the plug finds the port. Press down and lean it back. The plug moves with it and stays there for next time. After a change of phone or case, feel for it once more.\nTo take a device out, hold the trunk and lift straight up. To change the cable, take the rocker or the plug out from behind.",
+   "moves": [
+    {
+     "add": "plugs.phone_plug",
+     "on": "plugs.rocker",
+     "from": [
+      -0.4851,
+      -0.8403,
+      0.2419
+     ]
+    },
+    {
+     "add": "plugs.rocker",
+     "on": "plugs.phone",
+     "from": [
+      0.4851,
+      0.8403,
+      -0.2419
+     ]
+    },
+    {
+     "add": "plugs.airpods_plug",
+     "on": "plugs.airpods",
+     "from": [
+      0.4981,
+      0.8627,
+      -0.0872
+     ]
+    },
+    {
+     "add": "short.phone_plug",
+     "on": "short.rocker",
+     "from": "-y"
+    },
+    {
+     "add": "short.rocker",
+     "on": "short.phone",
+     "from": "+y"
+    },
+    {
+     "add": "short.airpods_plug",
+     "on": "short.airpods",
+     "from": "+y"
+    },
+    {
+     "add": "plugs.watch_charger",
+     "on": "plugs.watch",
+     "from": [
+      0.5,
+      -0.866,
+      0
+     ]
+    },
+    {
+     "add": "plugs.ipad",
+     "on": "plugs.base",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "plugs.phone_level",
+     "on": "plugs.ipad",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "plugs.phone",
+     "on": "plugs.phone_level",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "plugs.watch_level",
+     "on": "plugs.phone_level",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "plugs.watch",
+     "on": "plugs.watch_level",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "plugs.airpods_level",
+     "on": "plugs.watch_level",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "plugs.airpods",
+     "on": "plugs.airpods_level",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "plugs.cap",
+     "on": "plugs.airpods_level",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "short.twin",
+     "on": "short.base",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "short.phone",
+     "on": "short.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "short.airpods",
+     "on": "short.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "short.cap",
+     "on": "short.twin",
+     "from": "+z",
+     "by": "snap"
+    }
+   ],
+   "wires": [
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "plugs.phone_plug",
+      0,
+      0,
+      "-23.4 mm"
+     ],
+     "via": [
+      [
+       "plugs.phone",
+       "89.1 mm",
+       "-4.9 mm",
+       "14.7 mm"
+      ],
+      [
+       "plugs.phone",
+       "85.7 mm",
+       "-3.8 mm",
+       "9.2 mm"
+      ],
+      [
+       "plugs.phone",
+       "79.9 mm",
+       "-1.9 mm",
+       "6.2 mm"
+      ],
+      [
+       "plugs.phone",
+       "73.4 mm",
+       "0.2 mm",
+       "6.7 mm"
+      ],
+      [
+       "plugs.phone",
+       "63.9 mm",
+       "3.5 mm",
+       "13 mm"
+      ],
+      [
+       "plugs.phone",
+       "44.2 mm",
+       "4.2 mm",
+       "27 mm"
+      ],
+      [
+       "plugs.phone",
+       "39.5 mm",
+       "3.2 mm",
+       "28.4 mm"
+      ],
+      [
+       "plugs.phone",
+       "27 mm",
+       "0.4 mm",
+       "28 mm"
+      ],
+      [
+       "plugs.ipad",
+       "3 mm",
+       "-3 mm",
+       "20 mm"
+      ],
+      [
+       "plugs.base",
+       "-2 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "plugs.base",
+       "-2 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "plugs.base",
+       "-2 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-482.6 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "plugs.airpods_plug",
+      0,
+      0,
+      "-23.4 mm"
+     ],
+     "via": [
+      [
+       "plugs.airpods",
+       "-79.4 mm",
+       "-4.2 mm",
+       "14.3 mm"
+      ],
+      [
+       "plugs.airpods",
+       "-75.1 mm",
+       "-2.7 mm",
+       "8.3 mm"
+      ],
+      [
+       "plugs.airpods",
+       "-68.1 mm",
+       "-0.4 mm",
+       "6 mm"
+      ],
+      [
+       "plugs.airpods",
+       "-61.1 mm",
+       "2 mm",
+       "8.2 mm"
+      ],
+      [
+       "plugs.airpods",
+       "-55.4 mm",
+       "4 mm",
+       "14.8 mm"
+      ],
+      [
+       "plugs.airpods",
+       "-44.2 mm",
+       "4.2 mm",
+       "27 mm"
+      ],
+      [
+       "plugs.airpods",
+       "-39.5 mm",
+       "3.2 mm",
+       "28.4 mm"
+      ],
+      [
+       "plugs.airpods",
+       "-27 mm",
+       "0.4 mm",
+       "28 mm"
+      ],
+      [
+       "plugs.ipad",
+       "3 mm",
+       "-3 mm",
+       "20 mm"
+      ],
+      [
+       "plugs.base",
+       "2 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "plugs.base",
+       "2 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "plugs.base",
+       "2 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-477.4 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "short.phone_plug",
+      0,
+      0,
+      "-23.4 mm"
+     ],
+     "via": [
+      [
+       "short.phone",
+       "89.1 mm",
+       "-4.9 mm",
+       "14.7 mm"
+      ],
+      [
+       "short.phone",
+       "85.7 mm",
+       "-3.8 mm",
+       "9.2 mm"
+      ],
+      [
+       "short.phone",
+       "79.9 mm",
+       "-1.9 mm",
+       "6.2 mm"
+      ],
+      [
+       "short.phone",
+       "73.4 mm",
+       "0.2 mm",
+       "6.7 mm"
+      ],
+      [
+       "short.phone",
+       "63.9 mm",
+       "3.5 mm",
+       "13 mm"
+      ],
+      [
+       "short.phone",
+       "44.2 mm",
+       "4.2 mm",
+       "27 mm"
+      ],
+      [
+       "short.phone",
+       "39.5 mm",
+       "3.2 mm",
+       "28.4 mm"
+      ],
+      [
+       "short.phone",
+       "27 mm",
+       "0.4 mm",
+       "28 mm"
+      ],
+      [
+       "short.twin",
+       "2 mm",
+       "2 mm",
+       "60 mm"
+      ],
+      [
+       "short.base",
+       "-2 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "short.base",
+       "-2 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "short.base",
+       "-2 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-792.6 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "short.airpods_plug",
+      0,
+      0,
+      "-23.4 mm"
+     ],
+     "via": [
+      [
+       "short.airpods",
+       "-79.4 mm",
+       "-4.2 mm",
+       "14.3 mm"
+      ],
+      [
+       "short.airpods",
+       "-75.1 mm",
+       "-2.7 mm",
+       "8.3 mm"
+      ],
+      [
+       "short.airpods",
+       "-68.1 mm",
+       "-0.4 mm",
+       "6 mm"
+      ],
+      [
+       "short.airpods",
+       "-61.1 mm",
+       "2 mm",
+       "8.2 mm"
+      ],
+      [
+       "short.airpods",
+       "-55.4 mm",
+       "4 mm",
+       "14.8 mm"
+      ],
+      [
+       "short.airpods",
+       "-44.2 mm",
+       "4.2 mm",
+       "27 mm"
+      ],
+      [
+       "short.airpods",
+       "-39.5 mm",
+       "3.2 mm",
+       "28.4 mm"
+      ],
+      [
+       "short.airpods",
+       "-27 mm",
+       "0.4 mm",
+       "28 mm"
+      ],
+      [
+       "short.twin",
+       "2 mm",
+       "2 mm",
+       "60 mm"
+      ],
+      [
+       "short.base",
+       "2 mm",
+       "0 mm",
+       "24 mm"
+      ],
+      [
+       "short.base",
+       "2 mm",
+       "26 mm",
+       "5 mm"
+      ],
+      [
+       "short.base",
+       "2 mm",
+       "60 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-787.4 mm",
+      "135 mm",
+      "3 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Or stand it on printed roots",
+   "note": "This foot needs no shot, no rubber feet and no tape, and takes far less plastic. Use it in place of the base on any tree.\nTurn the hub upside down and push each root in from below until it clicks: five on the round hub, four on the blocky one.\nTurn it over, lead the cables out between the two roots at the back, behind the two tabs, and build the tree up as usual.\nAn iPhone on MagSafe needs the tall module, or an iPad module under it, so that it hangs clear of the roots.\nThis tree is light. Hold its trunk with one hand while you take a device off with the other, or it slides and tips. The heavy base is the one for one-handed use.\nThe small round stopper beside it closes a base filled with sand or gravel.",
+   "moves": [
+    {
+     "add": "rooted.hub",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "rooted.roots[0]",
+     "on": "rooted.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted.roots[1]",
+     "on": "rooted.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted.roots[2]",
+     "on": "rooted.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted.roots[3]",
+     "on": "rooted.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted.roots[4]",
+     "on": "rooted.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted.phone_charger",
+     "on": "rooted.phone",
+     "from": "-y"
+    },
+    {
+     "add": "rooted.airpods_charger",
+     "on": "rooted.airpods",
+     "from": "-y"
+    },
+    {
+     "add": "rooted.twin",
+     "on": "rooted.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted.phone",
+     "on": "rooted.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted.airpods",
+     "on": "rooted.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted.cap",
+     "on": "rooted.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted_blocky.hub",
+     "on": "rooted.hub",
+     "from": "+z"
+    },
+    {
+     "add": "rooted_blocky.roots[0]",
+     "on": "rooted_blocky.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted_blocky.roots[1]",
+     "on": "rooted_blocky.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted_blocky.roots[2]",
+     "on": "rooted_blocky.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted_blocky.roots[3]",
+     "on": "rooted_blocky.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted_blocky.phone_charger",
+     "on": "rooted_blocky.phone",
+     "from": "-y"
+    },
+    {
+     "add": "rooted_blocky.airpods_charger",
+     "on": "rooted_blocky.airpods",
+     "from": "-y"
+    },
+    {
+     "add": "rooted_blocky.twin",
+     "on": "rooted_blocky.hub",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted_blocky.phone",
+     "on": "rooted_blocky.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted_blocky.airpods",
+     "on": "rooted_blocky.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "rooted_blocky.cap",
+     "on": "rooted_blocky.twin",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "stopper",
+     "on": "rooted.hub",
+     "from": "+z"
+    }
+   ],
+   "wires": [
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "rooted.phone_charger",
+      0,
+      0,
+      "0.2 mm"
+     ],
+     "via": [
+      [
+       "rooted.phone",
+       "51 mm",
+       "3 mm",
+       "20.2 mm"
+      ],
+      [
+       "rooted.phone",
+       "45 mm",
+       "6 mm",
+       "21.3 mm"
+      ],
+      [
+       "rooted.phone",
+       "39 mm",
+       "6 mm",
+       "25 mm"
+      ],
+      [
+       "rooted.phone",
+       "38 mm",
+       "2 mm",
+       "28.2 mm"
+      ],
+      [
+       "rooted.phone",
+       "30 mm",
+       "0 mm",
+       "28.4 mm"
+      ],
+      [
+       "rooted.twin",
+       "3 mm",
+       "3 mm",
+       "60 mm"
+      ],
+      [
+       "rooted.hub",
+       "2 mm",
+       "0 mm",
+       "28 mm"
+      ],
+      [
+       "rooted.hub",
+       "3 mm",
+       "16 mm",
+       "6 mm"
+      ],
+      [
+       "rooted.hub",
+       "3 mm",
+       "46 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-1155 mm",
+      "140 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "rooted.airpods_charger",
+      0,
+      0,
+      "0.2 mm"
+     ],
+     "via": [
+      [
+       "rooted.airpods",
+       "-51 mm",
+       "3 mm",
+       "20.2 mm"
+      ],
+      [
+       "rooted.airpods",
+       "-45 mm",
+       "6 mm",
+       "21.3 mm"
+      ],
+      [
+       "rooted.airpods",
+       "-39 mm",
+       "6 mm",
+       "25 mm"
+      ],
+      [
+       "rooted.airpods",
+       "-38 mm",
+       "2 mm",
+       "28.2 mm"
+      ],
+      [
+       "rooted.airpods",
+       "-30 mm",
+       "0 mm",
+       "28.4 mm"
+      ],
+      [
+       "rooted.twin",
+       "-3 mm",
+       "3 mm",
+       "60 mm"
+      ],
+      [
+       "rooted.hub",
+       "-2 mm",
+       "0 mm",
+       "28 mm"
+      ],
+      [
+       "rooted.hub",
+       "-3 mm",
+       "16 mm",
+       "6 mm"
+      ],
+      [
+       "rooted.hub",
+       "-3 mm",
+       "46 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-1165 mm",
+      "140 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "rooted_blocky.phone_charger",
+      0,
+      0,
+      "0.2 mm"
+     ],
+     "via": [
+      [
+       "rooted_blocky.phone",
+       "55 mm",
+       "3 mm",
+       "19.6 mm"
+      ],
+      [
+       "rooted_blocky.phone",
+       "49.5 mm",
+       "6.3 mm",
+       "19.6 mm"
+      ],
+      [
+       "rooted_blocky.phone",
+       "41 mm",
+       "6.3 mm",
+       "19.6 mm"
+      ],
+      [
+       "rooted_blocky.phone",
+       "39 mm",
+       "6 mm",
+       "25.5 mm"
+      ],
+      [
+       "rooted_blocky.phone",
+       "38 mm",
+       "2 mm",
+       "28.2 mm"
+      ],
+      [
+       "rooted_blocky.phone",
+       "30 mm",
+       "0 mm",
+       "28.4 mm"
+      ],
+      [
+       "rooted_blocky.twin",
+       "3 mm",
+       "3 mm",
+       "60 mm"
+      ],
+      [
+       "rooted_blocky.hub",
+       "2 mm",
+       "0 mm",
+       "28 mm"
+      ],
+      [
+       "rooted_blocky.hub",
+       "3 mm",
+       "16 mm",
+       "6 mm"
+      ],
+      [
+       "rooted_blocky.hub",
+       "3 mm",
+       "46 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-1535 mm",
+      "140 mm",
+      "3 mm"
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "rooted_blocky.airpods_charger",
+      0,
+      0,
+      "0.2 mm"
+     ],
+     "via": [
+      [
+       "rooted_blocky.airpods",
+       "-55 mm",
+       "3 mm",
+       "19.6 mm"
+      ],
+      [
+       "rooted_blocky.airpods",
+       "-49.5 mm",
+       "6.3 mm",
+       "19.6 mm"
+      ],
+      [
+       "rooted_blocky.airpods",
+       "-41 mm",
+       "6.3 mm",
+       "19.6 mm"
+      ],
+      [
+       "rooted_blocky.airpods",
+       "-39 mm",
+       "6 mm",
+       "25.5 mm"
+      ],
+      [
+       "rooted_blocky.airpods",
+       "-38 mm",
+       "2 mm",
+       "28.2 mm"
+      ],
+      [
+       "rooted_blocky.airpods",
+       "-30 mm",
+       "0 mm",
+       "28.4 mm"
+      ],
+      [
+       "rooted_blocky.twin",
+       "-3 mm",
+       "3 mm",
+       "60 mm"
+      ],
+      [
+       "rooted_blocky.hub",
+       "-2 mm",
+       "0 mm",
+       "28 mm"
+      ],
+      [
+       "rooted_blocky.hub",
+       "-3 mm",
+       "16 mm",
+       "6 mm"
+      ],
+      [
+       "rooted_blocky.hub",
+       "-3 mm",
+       "46 mm",
+       "5 mm"
+      ]
+     ],
+     "to": [
+      "-1545 mm",
+      "140 mm",
+      "3 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Swap the top, if you like",
+   "note": "Every top fits every tree, round or blocky. Squeeze its two buttons, turn it back and lift it off, still squeezing.\nThe pen cup, the twig hooks and the plug-in stand are useful, the two firs are only for looks. Print the ones you want.\nFor the plug-in stand, lead one more USB-C cable up through the trunk before you click it on.\nLift the top off and the branches below it come free, so put the next one straight on, turn it and check its buttons.",
+   "moves": [
+    {
+     "add": "tops.pen_cup",
+     "on": "reshaped.base",
+     "from": "+z"
+    },
+    {
+     "add": "tops.hooks",
+     "on": "tops.pen_cup",
+     "from": "+z"
+    },
+    {
+     "add": "tops.stand",
+     "on": "tops.hooks",
+     "from": "+z"
+    },
+    {
+     "add": "tops.fir",
+     "on": "tops.stand",
+     "from": "+z"
+    },
+    {
+     "add": "tops.step_fir",
+     "on": "tops.fir",
+     "from": "+z"
+    }
+   ]
+  }
+ ]
+}
