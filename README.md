@@ -17,6 +17,7 @@ Pick a style, your devices, a base and add-ons, then download the print files an
 | `plan.js` | Works out which pieces fit where, and the parts list |
 | `stage.js`, `soft.js` | The 3D view, with and without a graphics card |
 | `data.json`, `kit-*.json`, `pics/` | Parts data, on-screen models and small pictures |
+| `fonts/` | IBM Plex Sans and Mono, under the SIL Open Font License |
 | `packs/` | All 369 print files (3MF), in 31 zips |
 | `design/project/` | The 3D design: every part, assembly and strength test, as text files |
 | `design/generator/` | The scripts that write those part files |
@@ -31,4 +32,4 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, no supports. The manual lists walls, infill 
 
 ## Note
 
-Sizes, strength and steadiness come from drawings and simulation, not from a printed tree. An independent project, not made by or linked to Apple. Uses three.js and JSZip.
+Sizes, strength and steadiness come from drawings and simulation, not from a printed tree. An independent project, not made by or linked to Apple. Uses three.js, JSZip and IBM Plex. The look was reworked with the unslop method by Damir Sokolovsky (@heydamir).

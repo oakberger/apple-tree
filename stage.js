@@ -503,7 +503,8 @@ const Stage = (() => {
     if (show) {
       const p = new THREE.Vector3(dx, dy, tall * 0.5).project(cam);
       tag.hidden = false;
-      tag.style.transform = `translate(${(((p.x + 1) / 2) * box.clientWidth).toFixed(1)}px,${(((1 - p.y) / 2) * box.clientHeight).toFixed(1)}px) translate(-50%,-50%)`;
+      // on whole pixels, or a faint edge shows round the label
+      tag.style.transform = `translate(${Math.round(((p.x + 1) / 2) * box.clientWidth - tag.offsetWidth / 2)}px,${Math.round(((1 - p.y) / 2) * box.clientHeight - tag.offsetHeight / 2)}px)`;
     } else tag.hidden = true;
   }
   const gridOf = L => [

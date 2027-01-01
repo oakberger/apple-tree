@@ -2,7 +2,19 @@
   const $ = i => document.getElementById(i),
     esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`),
     STEPS = ['Style', 'Devices', 'Base', 'Add-ons', 'Print'],
-    IDS = STEPS.map(x => x.toLowerCase());
+    IDS = STEPS.map(x => x.toLowerCase()),
+    // Line icons from lucide (ISC licence), all at one size and stroke
+    ICON = Object.fromEntries(
+      Object.entries({
+        plus: '<path d="M5 12h14M12 5v14"/>',
+        minus: '<path d="M5 12h14"/>',
+        down: '<path d="m6 9 6 6 6-6"/>',
+        get: '<path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/>',
+      }).map(([k, v]) => [k, `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]),
+    ),
+    // A caption of one sentence carries no full stop
+    cap = t => (/[.?!] /.test(t) ? t : t.replace(/\.$/, '')),
+    grams = g => `${Math.round(g / 10) * 10} g`;
   const START = {
     step: 0,
     style: 'round',
@@ -66,7 +78,7 @@
     spares = false;
   const KEY = 'apple-tree-2',
     VERSION = '30 December 2026';
-  const hrs = h => (h < 1 ? `${Math.round((h * 60) / 5) * 5} min` : `${h < 10 ? h.toFixed(1) : Math.round(h)} h`);
+  const span = (a, b) => (b < 10 ? `${a.toFixed(1)}–${b.toFixed(1)} h` : `${Math.round(a)}–${Math.round(b)} h`);
   const info = d => (d.type === 'iphone' ? D.iphones : D.airpods).find(x => x.name === d.model);
   const whole = s =>
       Object.assign({}, s, { devices: s.devices.concat(Array.from({ length: s.spots }, () => ({ type: 'spare' }))) }),
@@ -142,14 +154,14 @@
       const rows = S.devices
         .map((d, i) => {
           if (d.type === 'watch')
-            return `<div class="dev"><div class="row"><h3>Apple Watch</h3><button type="button" class="x" id="d${i}-x" aria-label="Remove Apple Watch">Remove</button></div><p class="soft">It hangs on Apple's round Watch charger, with the band open or closed.</p></div>`;
+            return `<div class="dev"><div class="row"><h3>Apple Watch</h3><button type="button" class="x" id="d${i}-x" aria-label="Remove Apple Watch">Remove</button></div><p class="soft">It hangs on Apple's round Watch charger, with the band open or closed</p></div>`;
           const m = info(d),
             ip = d.type === 'iphone',
             all = ip ? D.iphones : D.airpods;
           let more = '';
-          if (!m.magsafe) more += `<p class="soft">${m.name} can't hang on MagSafe here, so it gets a cable.</p>`;
-          else if (d.how === 'magsafe' && ip) more += `<p class="soft">In a case, it has to be a MagSafe one.</p>`;
-          else if (d.how === 'magsafe' && m.note) more += `<p class="soft">${esc(m.note)}</p>`;
+          if (!m.magsafe) more += `<p class="soft">${m.name} can't hang on MagSafe here, so it gets a cable</p>`;
+          else if (d.how === 'magsafe' && ip) more += `<p class="soft">In a case, it has to be a MagSafe one</p>`;
+          else if (d.how === 'magsafe' && m.note) more += `<p class="soft">${esc(cap(m.note))}</p>`;
           if (d.how === 'cable' && ip) {
             more += seg(
               `d${i}-cup`,
@@ -161,7 +173,7 @@
             );
             more +=
               (d.cup || 'any') === 'any'
-                ? `<p class="soft">${d.model === 'iPhone Duo' ? 'Takes the Duo closed and without a case.' : 'With or without a case, up to 3 mm thick. Still fits after your next upgrade.'}</p>`
+                ? `<p class="soft">${d.model === 'iPhone Duo' ? 'Takes the Duo closed and without a case' : 'With or without a case, up to 3 mm thick. Still fits after your next upgrade.'}</p>`
                 : '';
           }
           if (d.how === 'cable' && (!ip || d.cup === 'fit'))
@@ -185,17 +197,17 @@
         : '';
       const msg =
         !S.devices.length && !S.ipad
-          ? '<p class="note">Add at least one device.</p>'
+          ? '<p class="note">Add at least one device</p>'
           : full && !says
-            ? `<p class="note">That's ${Plan.CABLES} cables, all that one trunk takes.</p>`
+            ? `<p class="note">That's ${Plan.CABLES} cables, all that one trunk takes</p>`
             : '';
-      return `<div class="head"><h1>What do you charge?</h1><p>Add everything that should hang on the tree, up to ${Plan.CABLES} devices. It grows a level when it needs one.</p></div><div class="stack">${rows}${ipad}</div><div class="add"><button type="button" id="add-iphone">+ iPhone</button><button type="button" id="add-airpods">+ AirPods</button><button type="button" id="add-watch">+ Watch</button><button type="button" id="add-ipad"${S.ipad ? ' disabled' : ''}>+ iPad</button></div>${msg}`;
+      return `<div class="head"><h1>What do you charge?</h1><p>Add everything that should hang on the tree, up to ${Plan.CABLES} devices. It grows a level when it needs one.</p></div><div class="stack">${rows}${ipad}</div><div class="add"><button type="button" class="btn" id="add-iphone">${ICON.plus}iPhone</button><button type="button" class="btn" id="add-airpods">${ICON.plus}AirPods</button><button type="button" class="btn" id="add-watch">${ICON.plus}Watch</button><button type="button" class="btn" id="add-ipad"${S.ipad ? ' disabled' : ''}>${ICON.plus}iPad</button></div>${msg}`;
     },
     () => {
       const p = make(),
         one = p.tip.shot && p.tip.shot.worst >= 1.3 && !p.cable,
         tall = p.height > 330;
-      return `<div class="head"><h1>What should it stand on?</h1><p>More weight means a steadier tree.</p></div><div class="stack">${BASES.map(([v, t, x, i]) => card('b-' + v, S.base === v, `base-${S.style}-${i}`, t, (x && tall && v === 'roots' ? 'Nothing extra to buy. Your tree is tall, so on these it stands least steady of the three. Always hold the trunk.' : x) || (one ? 'The steadiest. Devices should come off with one hand. About 4.5 kg of steel shot and some rubber feet to buy.' : 'The steadiest. About 4.5 kg of steel shot and some rubber feet to buy. With your devices, still hold the trunk when you take one.'), 'wide')).join('')}</div>`;
+      return `<div class="head"><h1>What should it stand on?</h1><p>More weight means a steadier tree</p></div><div class="stack">${BASES.map(([v, t, x, i]) => card('b-' + v, S.base === v, `base-${S.style}-${i}`, t, (x && tall && v === 'roots' ? 'Nothing extra to buy. Your tree is tall, so on these it stands least steady of the three. Always hold the trunk.' : x) || (one ? 'The steadiest. Devices should come off with one hand. About 4.5 kg of steel shot and some rubber feet to buy.' : 'The steadiest. About 4.5 kg of steel shot and some rubber feet to buy. With your devices, still hold the trunk when you take one.'), 'wide')).join('')}</div>`;
     },
     () => {
       const p = make(),
@@ -205,34 +217,33 @@
         pic = v => v || 'top-' + dish;
       const tops = TOPS.map(([v, t, x]) => card('t-' + (v || 'dish'), p.top === (v || dish), pic(v), t, x)).join('');
       const row = (kind, id, title, text, n, img) =>
-        `<li>${img ? `<img src="pics/${img}.webp" alt="">` : '<i></i>'}<span><b>${title}</b>${text ? `<small>${text}</small>` : ''}</span><span class="step"><button type="button" id="${kind}-${id || 'dish'}-less" data-k="${kind}" data-id="${id}" data-d="-1" aria-label="One less: ${title}"${n ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="${kind}-${id || 'dish'}-more" data-k="${kind}" data-id="${id}" data-d="1" aria-label="One more: ${title}">+</button></span></li>`;
+        `<li>${img ? `<img src="pics/${img}.webp" alt="">` : '<i></i>'}<span><b>${title}</b>${text ? `<small>${text}</small>` : ''}</span><span class="step"><button type="button" id="${kind}-${id || 'dish'}-less" data-k="${kind}" data-id="${id}" data-d="-1" aria-label="One less: ${title}"${n ? '' : ' disabled'}>${ICON.minus}</button><output${n ? ' class="on"' : ''}>${n}</output><button type="button" id="${kind}-${id || 'dish'}-more" data-k="${kind}" data-id="${id}" data-d="1" aria-label="One more: ${title}">${ICON.plus}</button></span></li>`;
       const cnt = v => S.sides.filter(t => t === v).length,
         ex = v => S.extras[v] || 0;
-      return `<div class="head"><h1>Add what you like</h1><p>Everything clicks on and off, so you can also print more later.</p></div>
-<section><h2>On top</h2>${bend ? '<p class="soft">The bend carries a key dish. Choose Straight for the other tops.</p>' : `<div class="cards three">${tops}</div>`}${seg(
+      return `<div class="head"><h1>Add what you like</h1><p>Everything clicks on and off, so you can also print more later</p></div>
+<section><h2>On top</h2>${bend ? '<p class="soft">The bend carries a key dish. Choose Straight for the other tops.</p>' : `<div class="cards three">${tops}</div>`}<div class="field"><span id="h-name">Shape of the trunk</span>${seg(
         'h',
         [
           ['straight', 'Straight'],
           ['bend', 'Bend'],
         ],
         p.shape,
-      )}</section>
-<section><h2>Side branches</h2><p class="soft">Each one slides into a socket on the trunk and carries a small top of its own.</p><ul class="rows">${SIDES.map(v => row('side', v, name(v)[1], name(v)[2], cnt(v), pic(v))).join('')}</ul></section>
+      ).replace('role="group"', 'role="group" aria-labelledby="h-name"')}</div></section>
+<section><h2>Side branches</h2><p class="soft">Each one slides into a socket on the trunk and carries a small top of its own</p><ul class="rows">${SIDES.map(v => row('side', v, name(v)[1], name(v)[2], cnt(v), pic(v))).join('')}</ul></section>
 <section><h2>Room to grow</h2><ul class="rows">${row('spot', 'spot', 'Free spot', 'An empty socket with room for one more iPhone on MagSafe', S.spots, 'spot-' + S.style)}</ul></section>
-<details id="spares"${spares ? ' open' : ''}><summary>Spares to swap in</summary><p class="soft">Printed along with the tree, but not on it.</p><ul class="rows">${TOPS.map(([v, t]) => row('extra', v, t, '', ex(v), pic(v))).join('')}${SPARES.map(([v, t]) => row('extra', v, t, '', ex(v), v.replace('*', 'part-' + S.style))).join('')}</ul></details>`;
+<details id="spares"${spares ? ' open' : ''}><summary>Spares to swap in${ICON.down}</summary><p class="soft">Printed along with the tree, but not on it</p><ul class="rows">${TOPS.map(([v, t]) => row('extra', v, t, '', ex(v), pic(v))).join('')}${SPARES.map(([v, t]) => row('extra', v, t, '', ex(v), v.replace('*', 'part-' + S.style))).join('')}</ul></details>`;
     },
     () => {
       const p = make(),
-        h = Math.round(p.hours),
         n = p.count;
-      return `<div class="head"><h1>Your Apple Tree is ready to print</h1><p>${esc(mine())}.</p></div>
-<div class="figs"><div><b>${n}</b><span class="soft">pieces</span></div><div><b>${Math.round(p.tall / 10)} cm</b><span class="soft">tall</span></div><div><b>${p.grams >= 1000 ? (p.grams / 1000).toFixed(1) + ' kg' : Math.round(p.grams / 10) * 10 + ' g'}</b><span class="soft">of PETG</span></div><div><b>${Math.round(h * 0.45)} to ${h} h</b><span class="soft">of printing, fast to ordinary printer</span></div></div>
+      return `<div class="head"><h1>Your Apple Tree is ready to print</h1><p>${esc(mine())}</p></div>
+<dl class="figs"><div><dt>Pieces</dt><dd>${n}</dd></div><div><dt>Height</dt><dd>${Math.round(p.tall)} mm</dd></div><div><dt>PETG</dt><dd>${grams(p.grams)}</dd></div><div><dt>Printing, fast to ordinary printer</dt><dd>${span(p.hours * 0.45, p.hours)}</dd></div></dl>
 <p class="note"><b>Print the two click testers first.</b> This design is new and hasn't been test printed yet, so check that the click works on your printer before you print the rest.</p>
 ${p.one ? '' : `<p class="note"><b>This tree needs two hands.</b> Hold the trunk while you take a device off, or the tree can tip.${p.height > 330 ? ' It is a tall one, so keep it away from the edge of the desk.' : ''}</p>`}
-<section><button class="btn main" type="button" id="zip">Download everything</button><button class="btn" type="button" id="manual">Open the manual</button><p class="soft" id="zipmsg" role="status">One zip with every print file and the manual. The manual shows your tree step by step, in pictures.</p></section>
-<section><h2>Print</h2><p class="soft">In PETG with a 0.4 mm nozzle, 0.2 mm layers, no supports, as the pieces lie in the files. Weight and time are for one piece, on a fast and on an ordinary printer. ${S.base === 'roots' ? (S.ipad ? 'A 140 × 130 mm bed is enough.' : 'A 140 × 120 mm bed is enough.') : 'The base needs a 180 × 180 mm bed.'}</p><ul class="list">${p.pieces.map(x => `<li><span class="n">${x.n}×</span><span>${esc(x.name)}</span><small>${x.g} g, ${hrs(x.h * 0.45)} to ${hrs(x.h)}, ${x.walls} walls, ${x.infill}% infill${x.brim ? ', <b>switch the brim on</b>' : ''}</small><button type="button" class="get" data-f="${esc(x.id)}" aria-label="Download ${esc(x.name)}">3MF</button></li>`).join('')}</ul></section>
-<section><h2>Have ready</h2><ul class="list">${p.buy.map(x => `<li><span class="n">${x.n}×</span><span>${esc(x.name)}</span><small>${esc(x.note)}</small></li>`).join('')}</ul></section>
-<p class="soft">Sizes, strength and steadiness come from drawings and simulation, not from a printed tree. An independent project, not made by or linked to Apple. Files of ${VERSION}.</p>
+<section><div class="acts"><button class="btn main" type="button" id="zip">Download everything</button><button class="btn" type="button" id="manual">Open the manual</button></div><p class="soft" id="zipmsg" role="status">One zip with every print file and the manual. The manual shows your tree step by step, in pictures.</p></section>
+<section><h2>Print</h2><p class="soft">In PETG with a 0.4 mm nozzle, 0.2 mm layers, no supports, as the pieces lie in the files. Weight and time are for one piece, on a fast and on an ordinary printer. ${S.base === 'roots' ? (S.ipad ? 'A 140 × 130 mm bed is enough.' : 'A 140 × 120 mm bed is enough.') : 'The base needs a 180 × 180 mm bed.'}</p><ul class="list parts"><li class="hd" aria-hidden="true"><span>Qty</span><span>Piece</span><span>Weight</span><span>Time</span><span>File</span></li>${p.pieces.map(x => `<li><span class="n">${x.n}×</span><span class="t">${esc(x.name)}<small>${x.walls} walls, ${x.infill}% infill${x.brim ? ', <b>switch the brim on</b>' : ''}</small></span><span class="v">${x.g} g</span><span class="v">${span(x.h * 0.45, x.h)}</span><button type="button" class="get" data-f="${esc(x.id)}" aria-label="Download ${esc(x.name)}">${ICON.get}3MF</button></li>`).join('')}</ul></section>
+<section><h2>Have ready</h2><ul class="list">${p.buy.map(x => `<li><span class="n">${x.n}×</span><span class="t">${esc(x.name)}<small>${esc(cap(x.note))}</small></span></li>`).join('')}</ul></section>
+<p class="soft fine">Sizes, strength and steadiness come from drawings and simulation, not from a printed tree. An independent project, not made by or linked to Apple. Files of ${VERSION}.</p>
 <p><button type="button" class="x" id="again">Start over with a new tree</button></p>`;
     },
   ];
@@ -263,15 +274,26 @@ ${p.one ? '' : `<p class="note"><b>This tree needs two hands.</b> Hold the trunk
       JSON.stringify([st, S.devices.map(d => [Plan.kindOf(d), d.model]), S.ipad, S.base, S.top, S.shape, S.sides, S.spots]),
     small = new Map(),
     quiet = f => new Promise(r => setTimeout(r, f));
+  // The title block in the corner of the drawing
+  function plate(p) {
+    $('plate').hidden = !p;
+    if (!p) return;
+    $('p-name').textContent = `Apple Tree, ${S.style}`;
+    $('p-tall').textContent = `${Math.round(p.tall)} mm`;
+    $('p-g').textContent = grams(p.grams);
+    $('p-n').textContent = p.count;
+  }
   async function later() {
     const my = ++turn;
     await quiet(0);
-    if (my !== turn || !(S.devices.length || S.ipad)) return;
+    if (my !== turn) return;
+    if (!(S.devices.length || S.ipad)) return plate();
     try {
-      const k = keyOf(S.style);
-      if (k !== shown) {
-        const p = make();
-        if (p) {
+      const k = keyOf(S.style),
+        p = make();
+      if (p) {
+        plate(p);
+        if (k !== shown) {
           shown = k;
           Stage.show(p);
         }
@@ -414,7 +436,7 @@ ${p.one ? '' : `<p class="note"><b>This tree needs two hands.</b> Hold the trunk
       m.textContent = 'Drawing the manual';
       await quiet(30);
       const html = await manual(p);
-      z.file('1 Manual.html', Manual.file(html));
+      z.file('1 Manual.html', await Manual.file(html));
       await Promise.all(
         p.pieces.map(async x => {
           z.file(`Print files/${x.n}x ${x.id}.3mf`, await file(x.id));

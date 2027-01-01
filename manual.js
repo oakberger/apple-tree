@@ -5,7 +5,7 @@ const Manual = (() => {
     V = (x, y, z) => new THREE.Vector3(x, y, z),
     RAD = Math.PI / 180;
   const INK = '#14181d',
-    HOT = '#d9480f',
+    HOT = '#c93c0a',
     NEW = '#ffd0ae',
     LOOK = {
       body: '#ffffff',
@@ -164,7 +164,7 @@ const Manual = (() => {
     },
     text: (x, u, at, p, t, dx = 0, dy = 0, al = 'center', s = 1) => {
       const [X, Y] = at(p);
-      x.font = `600 ${5 * u * s}px system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif`;
+      x.font = `500 ${5 * u * s}px "IBM Plex Sans",system-ui,sans-serif`;
       x.textAlign = al;
       x.textBaseline = 'middle';
       x.lineJoin = 'round';
@@ -182,6 +182,35 @@ const Manual = (() => {
       x.moveTo(...at(a));
       x.lineTo(...at(b));
       x.stroke();
+    },
+    // the height, as a dimension line with a tick at every joint, like the one in the 3D view
+    ruler: (x, u, at, d, yaw, zs, label) => {
+      const c = Math.cos(yaw * RAD),
+        q = Math.sin(yaw * RAD),
+        P = (k, z) => at([(-d + k) * c, (-d + k) * q, z]),
+        top = zs[zs.length - 1];
+      x.strokeStyle = HOT;
+      x.lineWidth = u * 0.24;
+      x.lineCap = 'butt';
+      x.beginPath();
+      x.moveTo(...P(0, zs[0]));
+      x.lineTo(...P(0, top));
+      zs.forEach((z, i) => {
+        const t = i && i < zs.length - 1 ? 3.5 : 7;
+        x.moveTo(...P(-t, z));
+        x.lineTo(...P(t, z));
+      });
+      x.stroke();
+      const mid = zs.slice(1).reduce((b, z, i) => (z - zs[i] > b[1] - b[0] ? [zs[i], z] : b), [0, 0]),
+        [X, Y] = P(0, (mid[0] + mid[1]) / 2);
+      x.font = `500 ${2.5 * u}px "IBM Plex Mono",ui-monospace,monospace`;
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      const w = x.measureText(label).width + 2 * u;
+      x.fillStyle = '#fff';
+      x.fillRect(X - w / 2, Y - 2.1 * u, w, 4.2 * u);
+      x.fillStyle = HOT;
+      x.fillText(label, X, Y);
     },
     ring: (x, u, at, p, r) => {
       const [X, Y] = at(p);
@@ -225,7 +254,7 @@ const Manual = (() => {
   // ---- the pictures that depend on the tree
   const W = 760,
     H = 640,
-    CORD = '#d9480f',
+    CORD = HOT,
     CORD2 = '#4a535d';
   const isCharger = c => c === '#dcdee1' || c === '#ffffff';
   const HOLD = ['iphone_magsafe', 'airpods_magsafe', 'watch', 'iphone_cable', 'iphone_fit', 'airpods_cable'];
@@ -306,7 +335,17 @@ const Manual = (() => {
       const w = 1300,
         h = 1240,
         z1 = Math.max(p.tall, 200, ...p.levels.flatMap((v, i) => sides(v).map(([h]) => Z[i + 1] - 30 + ({ iphone_cable: 192, iphone_magsafe: 100, airpods_cable: 90, watch: 82 }[h.kind] || 0))));
-      return draw(g, { w, h, c: [0, 0, z1 / 2 - 6], r: Math.max(z1 * 0.56 + 14, 172), yaw: 24, pitch: 13, bold: 0.62 });
+      const d = reach > 100 ? 176 : 156;
+      return draw(g, {
+        w,
+        h,
+        c: [0, 0, z1 / 2 - 6],
+        r: Math.max(z1 * 0.56 + 14, (d + 14) / 1.048),
+        yaw: 24,
+        pitch: 13,
+        bold: 0.62,
+        marks: [['ruler', d, 24, [...new Set([0, zi, ...Z, topZ, p.tall].map(Math.round))].sort((a, b) => a - b), `${Math.round(p.tall)} mm`]],
+      });
     };
     F.ipad = [
       () => {
@@ -338,7 +377,7 @@ const Manual = (() => {
           q = Math.sin(a * RAD);
         if (a !== 90 && a !== 270) marks.push(['line', [c * r * 0.86, q * r * 0.86, zc], [c * r * 0.92, q * r * 0.92, zc], '#8d959e', 0.7]);
       }
-      marks.push(['text', [0, r * 0.89, zc], 'BACK', 0, 0, 'center', 1.25], ['text', [0, -r * 0.89, zc], 'YOU', 0, 0, 'center', 1.25]);
+      marks.push(['text', [0, r * 0.89, zc], 'Back', 0, 0, 'center', 1.25], ['text', [0, -r * 0.89, zc], 'You', 0, 0, 'center', 1.25]);
       if (n < 0) marks.push(['arrow', [0, 0, zc], [78 * Math.cos(p.L.bend * RAD), 78 * Math.sin(p.L.bend * RAD), zc]]);
       return draw(g, { w: 560, h: 560, c: [0, 0, zc], r, top: true, marks });
     };
@@ -351,7 +390,7 @@ const Manual = (() => {
       for (const k of [-1, 1]) box(k * (a + w / 2), 1, 34);
       put(g, [tube([[2, 0, 6], [2, 10, -1], [1, 30, -8], [0, 70, -22], [-6, 116, -30], [-20, 150, -33]], 2, CORD)]);
       const e = roots ? 128 : 96;
-      return draw(g, { w: W, h: H, ...span(-78, zi + (roots ? 96 : 50), roots ? 178 : 132), yaw: 205, pitch: 14, marks: [['text', [-6, e, -44], 'BACK', 0, 5]] });
+      return draw(g, { w: W, h: H, ...span(-78, zi + (roots ? 96 : 50), roots ? 178 : 132), yaw: 205, pitch: 14, marks: [['text', [-6, e, -44], 'Back', 0, 5]] });
     };
     F.level = i => {
       const v = p.levels[i],
@@ -531,8 +570,12 @@ const Manual = (() => {
       const q = t.replace(/^(Round|Blocky) /, '').replace(/ for ([^/,]+)( \/ [^,]+)+/, ' for $1');
       return /^i[A-Z]/.test(q) ? q : q[0].toUpperCase() + q.slice(1);
     };
+  // A caption of one sentence carries no full stop
+  const cap1 = t => (/[.?!] /.test(t) ? t : t.replace(/\.$/, '')),
+    SANS = '"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
+    MONO = '"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace';
   const dim = (w, label, shape) =>
-    `<svg viewBox="0 0 200 150" role="img" aria-label="${label} across"><g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${shape}</g><g stroke="${HOT}" stroke-width="1.6" fill="${HOT}"><path d="M${100 - w / 2} 128v-10M${100 + w / 2} 128v-10M${100 - w / 2} 123h${w}"/></g><text x="100" y="145" text-anchor="middle" font-size="14" font-weight="600" fill="${INK}">${label}</text></svg>`;
+    `<svg viewBox="0 0 200 150" role="img" aria-label="${label} across"><g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${shape}</g><g stroke="${HOT}" stroke-width="1.6" fill="${HOT}"><path d="M${100 - w / 2} 128v-10M${100 + w / 2} 128v-10M${100 - w / 2} 123h${w}"/></g><text x="100" y="145" text-anchor="middle" font-size="13" font-weight="500" font-family='${MONO}' fill="${HOT}">${label}</text></svg>`;
   const DIMS = {
     magsafe: dim(92, '55.9 mm', `<circle cx="100" cy="58" r="46" fill="#fff"/><circle cx="100" cy="58" r="42" fill="#d5dade" stroke-width=".8"/><path d="M146 54h40v8h-40" fill="#fff"/>`),
     watch: dim(60, '28 mm', `<circle cx="100" cy="66" r="30" fill="#fff"/><circle cx="100" cy="66" r="26" fill="#d5dade" stroke-width=".8"/><path d="M130 62h50v8h-50" fill="#fff"/>`),
@@ -557,6 +600,8 @@ const Manual = (() => {
   })();
   // Which steps this tree needs, each with its pictures and as few words as it takes
   async function book(p, mine, version) {
+    // the pictures carry words in the page's own type
+    await Promise.all(['500 20px "IBM Plex Sans"', '500 20px "IBM Plex Mono"'].map(f => document.fonts.load(f))).catch(() => {});
     const s = p.s.style,
       F = await artist(p),
       any = p.s.devices.some(d => d.type === 'iphone' && d.how === 'cable' && d.cup === 'any'),
@@ -586,8 +631,8 @@ const Manual = (() => {
     const thumbs = {},
       thumb = id => (thumbs[id] = thumbs[id] || pic(() => F.piece(id)));
     let n = 0;
-    const fig = async (f, cap = '', alt = '') => `<figure><img src="${await pic(f)}" alt="${esc(alt || cap)}">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
-    const part = async (id, k = 1, who) => `<li><img src="${await thumb(id)}" alt=""><span><b>${k}×</b> ${esc(named[id].called || short(named[id].name))}${who ? `<small>for ${esc(who)}</small>` : ''}</span></li>`;
+    const fig = async (f, text = '', alt = '', cap = cap1(text)) => `<figure><img src="${await pic(f)}" alt="${esc(alt || cap)}">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+    const part = async (id, k = 1, who) => `<li><img src="${await thumb(id)}" alt=""><span><i>${k}×</i> ${esc(named[id].called || short(named[id].name))}${who ? `<small>for ${esc(who)}</small>` : ''}</span></li>`;
     const step = async (title, figs, { parts = [], note = '', text = '', more = [], cols } = {}) => {
       const o = [],
         o2 = [];
@@ -595,11 +640,11 @@ const Manual = (() => {
       for (const f of more) o2.push(await fig(...f));
       const q = [];
       for (const x of parts) q.push(await part(...x));
-      return `<section class="step"><header><b class="no">${++n}</b><h3>${esc(title)}</h3>${q.length ? `<ul class="parts">${q.join('')}</ul>` : ''}</header>${text ? `<p>${text}</p>` : ''}<div class="figs n${cols || Math.min(4, o.length)}">${o.join('')}</div>${o2.length ? `<div class="figs n${o2.length}">${o2.join('')}</div>` : ''}${note ? `<p class="tip">${note}</p>` : ''}</section>`;
+      return `<section class="step"><header><span class="no">${++n}</span><h3>${esc(title)}</h3>${q.length ? `<ul class="parts">${q.join('')}</ul>` : ''}</header>${text ? `<p>${cap1(text)}</p>` : ''}<div class="figs n${cols || Math.min(4, o.length)}">${o.join('')}</div>${o2.length ? `<div class="figs n${o2.length}">${o2.join('')}</div>` : ''}${note ? `<p class="tip">${cap1(note)}</p>` : ''}</section>`;
     };
     const out = [];
     // ---- print
-    const big = p.grams >= 1000 ? (p.grams / 1000).toFixed(1) + ' kg' : Math.round(p.grams / 10) * 10 + ' g',
+    const big = `${Math.round(p.grams / 10) * 10} g`,
       count = p.count;
     const why = {
       'magsafe-charger': 'The one with the 2 m cable.',
@@ -613,7 +658,8 @@ const Manual = (() => {
     why['usb-c-cable'] = `For ${usb.join(', ')}. ${p.cables > 5 ? 'Thin and soft, 4 mm or less: many share one trunk.' : 'A thin, soft one bends best.'}`;
     why['lightning-cable'] = `For ${names(light).join(', ')}.`;
     const need = p.buy.concat({ id: 'tools', n: '', name: p.s.base === 'roots' ? 'Two thick books' : 'Funnel, roll of packing tape, two thick books', note: p.s.base === 'roots' ? 'To build on.' : 'To fill the base and to build on.' });
-    const cover = `<section class="cover"><h1>Apple Tree</h1><p>${esc(mine)}</p><img src="${await pic(F.cover)}" alt="The finished tree"><p class="soft">${count} pieces · ${Math.round(p.tall / 10)} cm tall · ${big} of PETG</p><h3>Have ready</h3><ul class="need">${need.map(x => `<li>${ICON[x.id] || ''}<span>${x.n ? `<b>${x.n}×</b> ` : ''}${esc(x.name)}<small>${esc(why[x.id] ?? x.note)}</small></span></li>`).join('')}</ul></section>`;
+    const cell = (k, v, c = '') => `<div${c ? ` class="${c}"` : ''}><dt>${k}</dt><dd>${v}</dd></div>`;
+    const cover = `<section class="cover"><h1>Apple Tree</h1><p class="lead">${esc(mine)}</p><img src="${await pic(F.cover)}" alt="The finished tree, ${Math.round(p.tall)} mm tall"><dl class="plate">${cell('Style', s === 'round' ? 'Round' : 'Blocky')}${cell('Height', `${Math.round(p.tall)} mm`, 'hot')}${cell('PETG', big)}${cell('Pieces', count)}${cell('Files of', esc(version))}</dl><h3>Have ready</h3><ul class="need">${need.map(x => `<li>${ICON[x.id] || ''}<span>${x.n ? `<i>${x.n}×</i> ` : ''}${esc(x.name)}<small>${esc(cap1(why[x.id] ?? x.note))}</small></span></li>`).join('')}</ul></section>`;
     out.push('<h2>Print</h2>');
     out.push(
       await step(
@@ -636,7 +682,7 @@ const Manual = (() => {
         },
       ),
     );
-    const M_ = (k, cap) => `<figure>${DIMS[k]}<figcaption>${cap}</figcaption></figure>`,
+    const M_ = (k, cap) => `<figure>${DIMS[k]}<figcaption>${cap1(cap)}</figcaption></figure>`,
       sizes = [
         mags && M_('magsafe', 'MagSafe charger. Up to 56.2 mm goes in.'),
         watches && M_('watch', 'Watch charger. Up to 28.3 mm goes in. Do check this one: its size isn’t published.'),
@@ -662,13 +708,13 @@ const Manual = (() => {
       if (x.id === 'click-tester') continue;
       if (/^plug-rocker/.test(x.id)) {
         if (x.id === 'plug-rocker-12-35mm')
-          cells.push(`<li><img src="${await thumb(x.id)}" alt=""><b>${anys}×</b> Plug rocker, in your size<small>${x.walls} walls, ${x.infill}%</small></li>`);
+          cells.push(`<li><img src="${await thumb(x.id)}" alt=""><i>${anys}×</i> Plug rocker, in your size<small>${x.walls} walls, ${x.infill}%</small></li>`);
         continue;
       }
-      cells.push(`<li><img src="${await thumb(x.id)}" alt=""><b>${x.n}×</b> ${esc(x.called || short(x.name))}${spare(x)}<small>${x.walls} walls, ${x.infill}%${x.brim ? ', <b>brim</b>' : ''}</small></li>`);
+      cells.push(`<li><img src="${await thumb(x.id)}" alt=""><i>${x.n}×</i> ${esc(x.called || short(x.name))}${spare(x)}<small>${x.walls} walls, ${x.infill}%${x.brim ? ', <b>brim</b>' : ''}</small></li>`);
     }
     out.push(
-      `<section class="step"><header><b class="no">${++n}</b><h3>Print the pieces</h3></header><p><b>PETG</b>, 0.4 mm nozzle, 0.2 mm layers, part fan on, <b>no supports</b>. Leave each piece the way it lies in its file.</p><ul class="grid${cells.length > 12 ? ' long' : ''}">${cells.join('')}</ul><p class="tip">Squeeze the two buttons once on every piece that has them, as in step 1. Scrape off any brim there first.</p></section>`,
+      `<section class="step"><header><span class="no">${++n}</span><h3>Print the pieces</h3></header><p><b>PETG</b>, 0.4 mm nozzle, 0.2 mm layers, part fan on, <b>no supports</b>. Leave each piece the way it lies in its file.</p><ul class="grid${cells.length > 12 ? ' long' : ''}">${cells.join('')}</ul><p class="tip">Squeeze the two buttons once on every piece that has them, as in step 1. Scrape off any brim there first.</p></section>`,
     );
     // ---- prepare and stack
     out.push('<h2>Build</h2>');
@@ -726,13 +772,13 @@ const Manual = (() => {
     const checks = [];
     if (wired) checks.push(await fig('click-ok', 'Both buttons stick out.'), await fig('slot-ok-' + s, 'The cable lies in its slot, below the rim.'), await fig('slot-no-' + s, 'Otherwise the next piece won’t go on.'));
     out.push(
-      `<section class="step check"><header><h3>Check at every level</h3></header>${wired ? `<div class="figs n3">${checks.join('')}</div>` : '<p>Both buttons stick out, as in step 1.</p>'}<p class="tip">The round view in each step shows the tree from straight above. You are at the bottom and the cables leave at the back. New pieces are orange.</p></section>`,
+      `<section class="step check"><header><h3>Check at every level</h3></header>${wired ? `<div class="figs n3">${checks.join('')}</div>` : '<p>Both buttons stick out, as in step 1</p>'}<p class="tip">The round view in each step shows the tree from straight above. You are at the bottom and the cables leave at the back. New pieces are orange.</p></section>`,
     );
     if (p.s.ipad)
       out.push(
         await step('iPad level', [
           [F.ipad[0], 'Seen from behind. Push on and turn until it clicks.'],
-          [F.ipad[1], 'Drop one end of the iPad cable down the trunk. The rest lies in the groove and along the ledge, behind the iPad, to the side where its port is. Leave about 40 cm free.'],
+          [F.ipad[1], 'Drop one end of the iPad cable down the trunk. The rest lies in the groove and along the ledge, behind the iPad, to the side where its port is. Leave about 400 mm free.'],
           [F.ipad[2], 'The ledge points straight back.'],
         ]),
       );
@@ -790,7 +836,52 @@ const Manual = (() => {
     out.push(`<h2>Use</h2><section class="step"><div class="figs n${use.length > 4 ? 3 : use.length}">${use.join('')}</div></section>`);
     return `${cover}${out.join('')}<footer>New design, not test printed yet. Sizes, strength and steadiness come from drawings and simulation. An independent project, not made by or linked to Apple. Files of ${esc(version)}.</footer>`;
   }
-  const CSS = `.book{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:${INK};background:#fff;max-width:920px;margin:0 auto;padding:32px 24px 64px;-webkit-text-size-adjust:100%}.book *{box-sizing:border-box}.book h1{font-size:64px;line-height:1;letter-spacing:-.03em;margin:0 0 12px}.book h2{font-size:40px;line-height:1;letter-spacing:-.02em;margin:72px 0 0;padding-top:20px;border-top:4px solid ${INK}}.book h3{font-size:20px;line-height:1.2;margin:0;flex:0 0 auto;max-width:100%}.book p{margin:0}.book .soft,.book small,.book footer{color:#59636e}.book small{display:block;font-size:14px}.book .cover>img{display:block;width:100%;max-width:760px;margin:16px auto}.book .cover h3{margin:36px 0 14px}.book .step{padding:36px 0 0}.book header{display:flex;align-items:center;gap:16px;min-height:64px;margin-bottom:12px}.book .no{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.book ul{list-style:none;margin:0;padding:0}.book .parts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto;border:2px solid ${INK};border-radius:14px;padding:6px 14px;font-size:14px;line-height:1.25}.book .parts li{display:flex;align-items:center;gap:6px;max-width:180px}.book .parts img{width:58px;height:auto}.book .figs{display:grid;gap:16px;margin-top:12px}.book .n1 figure{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}.book .n1 figcaption{font-size:16px;margin:0}.book .n2{grid-template-columns:repeat(2,1fr)}.book .n3{grid-template-columns:repeat(3,1fr)}.book .n4{grid-template-columns:repeat(4,1fr)}.book figure{margin:0;break-inside:avoid}.book figure img,.book figure svg{display:block;width:100%;height:auto;aspect-ratio:19/16;object-fit:contain}.book figcaption{font-size:14px;margin-top:4px}.book .tip{margin-top:14px;padding-left:14px;border-left:4px solid ${HOT};max-width:70ch}.book .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px;margin-top:16px;font-size:14px;line-height:1.3}.book .grid img{display:block;width:100%;max-width:150px}.book .grid li,.book .need li{break-inside:avoid}.book .need{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 24px}.book .need li{display:flex;gap:14px;align-items:flex-start}.book .need svg{flex:0 0 52px;height:52px}.book .check{margin-top:36px;padding:20px;border:2px solid ${INK};border-radius:14px}.book .check header{min-height:0}.book .pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}.book .pair .n1 figure{display:block}.book .pair .n1 figcaption{font-size:14px;margin-top:4px}.book .pair>:only-child{grid-column:1}.book .parts small{font-size:13px}.book footer{margin-top:56px;font-size:14px}@media(max-width:640px){.book .n1 figure{grid-template-columns:1fr;gap:4px}.book{padding:24px 16px 48px}.book h1{font-size:46px}.book .no{font-size:48px}.book header{flex-wrap:wrap}.book .parts{margin-left:0;width:100%}.book .n2,.book .n3,.book .pair{grid-template-columns:1fr}.book .n4,.book .grid{grid-template-columns:repeat(2,1fr)}.book .need{grid-template-columns:1fr}}@media print{@page{margin:12mm}.book{max-width:none;padding:0;font-size:11pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}.book h2{break-before:page;margin-top:0;break-after:avoid}.book .cover{break-after:page}.book .cover>img{max-width:135mm;margin:2mm auto}.book .cover h3{margin:6mm 0 3mm}.book h2:last-of-type{break-before:auto;margin-top:10mm}.book .cover+h2{break-before:auto}.book .step{break-inside:avoid;padding-top:6mm}.book .step:has(.long){break-inside:auto}.book header{break-after:avoid}.book .pair{gap:8mm;break-inside:avoid}.book .pair .n1 figure img{max-width:84mm}.book figure svg{aspect-ratio:auto;height:32mm}.book .check{padding:4mm;margin-top:6mm}.book header{min-height:0;margin-bottom:2mm}.book .figs{gap:4mm;margin-top:2mm}.book .n1 figure{grid-template-columns:84mm 1fr}.book .n2{grid-template-columns:repeat(2,72mm)}.book .grid img{max-width:30mm}.book .grid{gap:3mm 4mm;margin-top:3mm}.book .need{gap:3mm 6mm}.book .need svg{flex-basis:11mm;height:11mm}.book .parts img{width:12mm}.book .tip{margin-top:3mm}.book .n1 figcaption{font-size:11pt}.book .no{font-size:40pt}.book small,.book figcaption,.book .parts,.book .grid,.book footer{font-size:9.5pt}}`;
-  const file = html => `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Apple Tree manual</title><style>body{margin:0;background:#fff}${CSS}</style><main class="book">${html}</main></html>`;
+  // Hairlines, two weights, a 4 px grid. Orange only for what moves, what is new and what is measured.
+  const CSS = `
+.book{--line:#d9dde1;--soft:#59626c;font:400 16px/24px ${SANS};color:${INK};background:#fff;max-width:944px;margin:0 auto;padding:40px 32px 64px;-webkit-text-size-adjust:100%}
+.book *{box-sizing:border-box}.book h1,.book h2,.book h3,.book p,.book dl,.book dd,.book figure,.book ul{margin:0;padding:0}.book h1,.book h2,.book h3,.book b{font-weight:500}
+.book h1{font-size:56px;line-height:56px;letter-spacing:-.03em}.book h2{font-size:32px;line-height:40px;letter-spacing:-.02em;margin-top:80px;padding-top:16px;border-top:1px solid ${INK}}.book h3{font-size:20px;line-height:24px;flex:0 0 auto;max-width:100%}
+.book small,.book .lead,.book footer{color:var(--soft)}.book small{display:block;font-size:14px;line-height:20px}.book i{font:400 14px/20px ${MONO};color:var(--soft)}
+.book .lead{margin-top:8px;font-size:20px;line-height:28px}.book .cover>img{display:block;width:100%;max-width:720px;margin:16px auto}
+.book .plate{display:grid;grid-template-columns:repeat(4,auto) 1.4fr;border:1px solid ${INK}}.book .plate div{padding:8px 16px}.book .plate div+div{border-left:1px solid var(--line)}.book dt{font-size:14px;line-height:20px;color:var(--soft)}.book dd{font:400 16px/24px ${MONO};white-space:nowrap}.book .plate .hot dd{color:${HOT}}
+.book .cover h3{margin:40px 0 16px}.book ul{list-style:none}
+.book .need{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 32px}.book .need li{display:flex;gap:16px;align-items:flex-start}.book .need svg{flex:0 0 48px;height:48px}
+.book .step{padding-top:40px}.book .step+.step{margin-top:40px;border-top:1px solid var(--line);padding-top:24px}.book header{display:flex;align-items:center;gap:16px;min-height:56px;margin-bottom:8px}.book .no{min-width:64px;font-size:56px;line-height:56px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.book .parts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 24px;margin-left:auto;font-size:14px;line-height:20px}.book .parts li{display:flex;align-items:center;gap:8px;max-width:216px}.book .parts img{width:56px;height:auto}
+.book .figs{display:grid;gap:16px;margin-top:16px}.book .n1 figure{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}.book .n2{grid-template-columns:repeat(2,1fr)}.book .n3{grid-template-columns:repeat(3,1fr)}.book .n4{grid-template-columns:repeat(4,1fr)}
+.book figure{break-inside:avoid}.book figure img,.book figure svg{display:block;width:100%;height:auto;aspect-ratio:19/16;object-fit:contain}.book figcaption{font-size:14px;line-height:20px;margin-top:4px}.book .n1 figcaption{font-size:16px;line-height:24px;margin:0}
+.book .tip{margin-top:16px;max-width:68ch;color:var(--soft)}.book .tip b{color:${INK}}
+.book .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 16px;margin-top:24px;font-size:14px;line-height:20px}.book .grid img{display:block;width:100%;max-width:144px;margin-bottom:4px}.book .grid li,.book .need li{break-inside:avoid}
+.book .check{margin-top:40px;padding:24px;border:1px solid ${INK}}.book .step.check+.step{border-top:0}.book .step+.step.check{padding-top:24px;border-top:1px solid ${INK}}.book .check header{min-height:0}
+.book .pair{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:40px;border-top:1px solid var(--line)}.book .pair .step{margin:0;border:0;padding-top:24px}.book .pair .n1 figure{display:block}.book .pair .n1 figcaption{font-size:14px;line-height:20px;margin-top:4px}.book .pair>:only-child{grid-column:1}
+.book footer{margin-top:64px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;line-height:20px;max-width:none}
+@media(max-width:640px){.book{padding:24px 16px 48px}.book h1{font-size:40px;line-height:44px}.book h2{margin-top:56px}.book .plate{grid-template-columns:repeat(2,1fr)}.book .plate div:nth-child(odd){border-left:0}.book .plate div:nth-child(n+3){border-top:1px solid var(--line)}.book .plate div:last-child{grid-column:1/-1}.book .no{min-width:0;font-size:40px;line-height:40px}.book header{flex-wrap:wrap}.book .parts{margin-left:0;width:100%;justify-content:flex-start}.book .n1 figure{grid-template-columns:1fr;gap:4px}.book .n2,.book .n3,.book .pair{grid-template-columns:1fr}.book .n4,.book .grid{grid-template-columns:repeat(2,1fr)}.book .need{grid-template-columns:1fr}.book .check{padding:16px}}
+@media print{@page{margin:14mm 12mm;@bottom-left{content:"Apple Tree";font:9pt ${SANS.replace(/"/g, "'")};color:#59626c}@bottom-right{content:counter(page) " / " counter(pages);font:9pt ${MONO.replace(/"/g, "'")};color:#59626c}}
+.book{max-width:none;padding:0;font-size:10.5pt;line-height:15pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}.book h2{break-before:page;break-after:avoid;margin-top:0}.book .cover{break-after:page}.book .cover+h2,.book h2:last-of-type{break-before:auto}.book h2:last-of-type{margin-top:10mm}.book .cover>img{max-width:124mm;margin:2mm auto}.book .cover h3{margin:6mm 0 3mm}.book .lead{font-size:13pt;line-height:18pt}
+.book .step,.book .step+.step{break-inside:avoid;margin-top:5mm;padding-top:4mm}.book h2+.step{margin-top:0}.book .step:has(.long){break-inside:auto}.book header{break-after:avoid;min-height:0;margin-bottom:2mm}.book .no{min-width:14mm;font-size:34pt;line-height:34pt}.book .check,.book .step+.step.check{padding:4mm}
+.book .figs{gap:4mm;margin-top:2mm}.book .n1 figure{grid-template-columns:84mm 1fr}.book .n2{grid-template-columns:repeat(2,72mm)}.book figure svg{aspect-ratio:auto;height:32mm}.book .pair{gap:8mm;margin-top:5mm;break-inside:avoid}.book .pair .step{margin:0;padding-top:4mm}.book .pair .n1 figure img{max-width:84mm}.book .n1 figcaption{font-size:10.5pt;line-height:15pt}
+.book .grid{gap:3mm 4mm;margin-top:3mm}.book .grid img{max-width:30mm}.book .need{gap:3mm 6mm}.book .need svg{flex-basis:11mm;height:11mm}.book .parts img{width:12mm}.book .tip{margin-top:3mm}.book small,.book figcaption,.book .parts,.book .grid,.book footer,.book dt,.book i{font-size:9pt;line-height:12.5pt}.book dd{font-size:10.5pt}.book footer{margin-top:8mm}}`;
+  // The downloaded manual opens without a connection, so it brings its type along
+  const FACES = [
+    ['IBM Plex Sans', 400, 'plex-sans-400'],
+    ['IBM Plex Sans', 500, 'plex-sans-500'],
+    ['IBM Plex Mono', 400, 'plex-mono-400'],
+    ['IBM Plex Mono', 500, 'plex-mono-500'],
+  ];
+  const faces = () =>
+    Promise.all(
+      FACES.map(async ([f, w, n]) => {
+        const r = await fetch(`fonts/${n}.woff2`);
+        if (!r.ok) throw Error('font');
+        const b = await r.blob(),
+          u = await new Promise((ok, no) => Object.assign(new FileReader(), { onload: e => ok(e.target.result), onerror: no }).readAsDataURL(b));
+        return `@font-face{font-family:"${f}";font-weight:${w};src:url(${u}) format("woff2")}`;
+      }),
+    ).then(
+      x => x.join(''),
+      () => '',
+    );
+  const file = async html =>
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Apple Tree manual</title><style>${await faces()}body{margin:0;background:#fff}${CSS}</style></head><body><main class="book">${html}</main></body></html>`;
   return { draw, scene, put, solid, tube, move, rot, V, INK, HOT, NEW, artist, book, file, CSS };
 })();
