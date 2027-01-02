@@ -2,7 +2,16 @@
 
 A modular, 3D printable charging stand for iPhone, AirPods, Apple Watch and iPad. Stack the levels you need, swap or add pieces whenever you like, and run the cables inside the trunk.
 
+<a href="https://oakberger.github.io/apple-tree/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/apple-tree-dark.webp">
+    <img src="docs/apple-tree-light.webp" width="960" alt="The Apple Tree clicks together level by level, grows as devices are added on the website, and ends with its print files and picture manual">
+  </picture>
+</a>
+
 **Design your own: https://oakberger.github.io/apple-tree/**
+
+[Watch the video with sound](https://oakberger.github.io/apple-tree/docs/launch-video.mp4)
 
 Pick a style, your devices, a base and add-ons, then download the print files and a picture manual drawn for exactly the tree you designed.
 
@@ -22,7 +31,7 @@ Pick a style, your devices, a base and add-ons, then download the print files an
 | `design/project/` | The 3D design: every part, assembly and strength test, as text files |
 | `design/generator/` | The scripts that write those part files |
 | `tools/` | Scripts that made the print files, clearance tables and pictures, the manual's fixed drawings (`tools/manual/`), and the tests |
-| `docs/` | The document that explains the design, and a sample manual (PDF) |
+| `docs/` | The document that explains the design, a sample manual (PDF) and the launch video |
 
 The website is plain static files. There is nothing to build: serve the folder with any web host. The scripts in `tools/` and `design/generator/` are kept for reference. Their paths point to the machine they were written on, so change those before you run them.
 
